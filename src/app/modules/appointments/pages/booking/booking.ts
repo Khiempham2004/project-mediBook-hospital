@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-booking',
   styleUrl: './booking.css',
   templateUrl: './booking.html',
+  standalone : false
 })
 export class Booking {}
