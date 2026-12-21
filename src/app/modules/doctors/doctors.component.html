@@ -1,0 +1,207 @@
+<section class="admin-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">QUẢN TRỊ · NHÂN SỰ</span>
+      <h1>Quản lý bác sĩ</h1>
+      <p>Quản lý hồ sơ và trạng thái hoạt động của đội ngũ bác sĩ.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="secondary-button" type="button" [disabled]="loading" (click)="loadDoctors()">
+        {{ loading ? 'Đang tải…' : 'Tải lại' }}
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateForm()">+ Thêm bác sĩ</button>
+    </div>
+  </header>
+
+  @if (errorMessage && !modalOpen) {
+  <div class="message error" role="alert">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+  <div class="message success" role="status">{{ successMessage }}</div>
+  }
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>Tổng bác sĩ</span><strong>{{ totalDoctors }}</strong><small>Trong hệ thống</small>
+    </article>
+    <article class="stat-card">
+      <span>Đang hoạt động</span><strong>{{ activeCount }}</strong><small>Có thể nhận lịch khám</small>
+    </article>
+    <article class="stat-card">
+      <span>Chuyên khoa</span><strong>{{ specialties.length }}</strong><small>Đang được quản lý</small>
+    </article>
+    <article class="stat-card">
+      <span>Hồ sơ tạm ngưng</span><strong>{{ inactiveCount }}</strong><small>Chưa nhận lịch khám mới</small>
+    </article>
+  </div>
+
+  <section class="content-card">
+    <div class="section-heading">
+      <div>
+        <h2>Danh sách bác sĩ</h2>
+        <p>Tra cứu thông tin và chuyên khoa của bác sĩ.</p>
+      </div>
+      <span class="result-count">{{ filteredDoctors.length }} / {{ totalDoctors }} bác sĩ</span>
+    </div>
+    <div class="filter-bar">
+      <input class="search-box" nz-input type="search" [(ngModel)]="searchTerm"
+        placeholder="Tìm theo tên, email hoặc số điện thoại" aria-label="Tìm bác sĩ" />
+      <nz-select [(ngModel)]="specialtyFilter" aria-label="Lọc theo chuyên khoa">
+        <nz-option nzValue="" nzLabel="Tất cả chuyên khoa"></nz-option>
+        @for (specialty of specialties; track specialty) {
+        <nz-option [nzValue]="specialty" [nzLabel]="specialty"></nz-option>
+        }
+      </nz-select>
+      <nz-select [(ngModel)]="statusFilter" aria-label="Lọc theo trạng thái">
+        <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>
+        <nz-option nzValue="true" nzLabel="Đang hoạt động"></nz-option>
+        <nz-option nzValue="false" nzLabel="Tạm ngưng"></nz-option>
+      </nz-select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>BÁC SĨ</th>
+            <th>CHUYÊN KHOA</th>
+            <th>LIÊN HỆ</th>
+            <th>TRẠNG THÁI</th>
+            <th>THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doctor of filteredDoctors; track doctor._id) {
+          <tr>
+            <td>
+              <strong>{{ doctor.name }}</strong><small class="subtext">Phí khám: {{ doctor.consultationFee | number }}
+                ₫</small>
+            </td>
+            <td>{{ doctor.specialty || 'Chưa cập nhật' }}</td>
+            <td>
+              <span>{{ doctor.email }}</span><small class="subtext">{{
+                doctor.phone || 'Chưa có số điện thoại'
+                }}</small>
+            </td>
+            <td>
+              <span class="status" [class.active-status]="doctor.isActive" [class.inactive-status]="!doctor.isActive">{{
+                doctor.isActive ? 'Đang hoạt động' : 'Tạm ngưng' }}</span>
+            </td>
+            <td>
+              <button class="text-button" [class.danger]="doctor.isActive" type="button"
+                [disabled]="busyDoctorId === doctor._id" (click)="toggleDoctorStatus(doctor)">
+                {{
+                busyDoctorId === doctor._id
+                ? 'Đang lưu…'
+                : doctor.isActive
+                ? 'Tạm ngưng'
+                : 'Kích hoạt'
+                }}
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <span class="empty-icon">✚</span><strong>{{
+                  loading
+                  ? 'Đang tải danh sách bác sĩ…'
+                  : doctors.length
+                  ? 'Không tìm thấy bác sĩ phù hợp'
+                  : 'Chưa có hồ sơ bác sĩ'
+                  }}</strong>
+                <p>
+                  {{
+                  loading
+                  ? 'Vui lòng chờ trong giây lát.'
+                  : doctors.length
+                  ? 'Thử thay đổi từ khóa hoặc bộ lọc.'
+                  : 'Thêm bác sĩ để bệnh nhân có thể xem và đặt lịch khám.'
+                  }}
+                </p>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPages > 1) {
+    <nav class="pagination" aria-label="Phân trang bác sĩ">
+      <button type="button" [disabled]="currentPage === 1 || loading" (click)="goToPage(currentPage - 1)">
+        Trước
+      </button>
+      @for (page of pageNumbers; track page) {
+      <button type="button" [class.current]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null" [disabled]="loading" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      }
+      <button type="button" [disabled]="currentPage === totalPages || loading" (click)="goToPage(currentPage + 1)">
+        Sau
+      </button>
+    </nav>
+    }
+  </section>
+
+  @if (modalOpen) {
+  <nz-modal [nzVisible]="modalOpen" nzTitle="Thêm bác sĩ" nzWrapClassName="doctor-create-modal" [nzFooter]="null" [nzWidth]="680" [nzClosable]="!submitting"
+    [nzMaskClosable]="!submitting" (nzOnCancel)="closeCreateForm()">
+    <ng-container *nzModalContent>
+      <p class="doctor-form-intro">Tạo tài khoản đăng nhập và hồ sơ bác sĩ MediBook.</p>
+      @if (errorMessage) {
+      <nz-alert nzType="error" [nzMessage]="errorMessage" nzShowIcon class="doctor-form-alert"></nz-alert>
+      }
+      <form nz-form nzLayout="vertical" class="doctor-form" (ngSubmit)="createDoctor()" novalidate>
+        <div class="doctor-form-grid">
+          <nz-form-item>
+            <nz-form-label nzRequired>Họ và tên</nz-form-label>
+            <nz-form-control><input nz-input name="name" [(ngModel)]="form.name" maxlength="80" autocomplete="name"
+                placeholder="Nguyễn Văn An" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Email đăng nhập</nz-form-label>
+            <nz-form-control><input nz-input name="email" type="email" [(ngModel)]="form.email" autocomplete="email"
+                placeholder="bacsi@medibook.vn" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Mật khẩu khởi tạo</nz-form-label>
+            <nz-form-control><input nz-input name="password" type="password" [(ngModel)]="form.password" maxlength="128"
+                autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Chuyên khoa</nz-form-label>
+            <nz-form-control><input nz-input name="specialty" [(ngModel)]="form.specialty" maxlength="120"
+                placeholder="Ví dụ: Tim mạch" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Số điện thoại</nz-form-label>
+            <nz-form-control><input nz-input name="phone" type="tel" [(ngModel)]="form.phone" maxlength="30"
+                autocomplete="tel" placeholder="090…" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Phí khám (₫)</nz-form-label>
+            <nz-form-control><nz-input-number name="consultationFee" [(ngModel)]="form.consultationFee" [nzMin]="0"
+                [nzStep]="1000" class="doctor-fee-input"></nz-input-number></nz-form-control>
+          </nz-form-item>
+          <nz-form-item class="doctor-bio-field">
+            <nz-form-label>Giới thiệu</nz-form-label>
+            <nz-form-control>
+              <textarea nz-input name="bio" [(ngModel)]="form.bio" maxlength="2000" rows="3"
+                placeholder="Kinh nghiệm và thông tin chuyên môn"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="doctor-form-actions">
+          <button nz-button type="button" [disabled]="submitting" (click)="closeCreateForm()">
+            Hủy
+          </button>
+          <button nz-button nzType="primary" type="submit" [nzLoading]="submitting">
+            {{ submitting ? 'Đang tạo…' : 'Tạo hồ sơ bác sĩ' }}
+          </button>
+        </div>
+      </form>
+    </ng-container>
+  </nz-modal>
+  }
+</section>

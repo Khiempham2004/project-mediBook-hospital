@@ -1,0 +1,72 @@
+/* You can add global styles to this file, and also import other style files */
+
+.login-content .login-form-container nz-form-item input[nz-input]:not(.ant-input-status-error) {
+  height: 48px !important;
+  padding: 0 13px !important;
+  border: 1px solid #cdd7e2 !important;
+  border-radius: 9px !important;
+  color: #243b53;
+  font-family: Arial, sans-serif;
+  box-shadow: none;
+}
+
+.login-content .login-form-container nz-form-item input[nz-input]:not(.ant-input-status-error):focus {
+  border-color: #078fba !important;
+  box-shadow: 0 0 0 3px #078fba1a !important;
+  outline: 0;
+}
+
+.login-content .login-form-container nz-input-password {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #cdd7e2 !important;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.login-content .login-form-container nz-input-password:focus-within {
+  border-color: #078fba !important;
+  box-shadow: 0 0 0 3px #078fba1a;
+}
+
+.login-content .login-form-container nz-input-password input[nz-input] {
+  height: 46px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.login-content .login-form-container nz-input-password input[nz-input]:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+
+.login-content .login-form-container nz-form-item nz-input-password .ant-input-affix-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* Doctor creation modal is rendered in the CDK overlay outside the component host. */
+.doctor-create-modal .ant-modal { max-width: calc(100vw - 32px); }
+.doctor-create-modal .ant-modal-content { overflow: hidden; border-radius: 14px; box-shadow: 0 24px 64px #14263d2e; }
+.doctor-create-modal .ant-modal-header { padding: 20px 26px; border-bottom: 1px solid #edf1f6; }
+.doctor-create-modal .ant-modal-title { color: #173454; font-size: 19px; font-weight: 700; }
+.doctor-create-modal .ant-modal-close { top: 17px; inset-inline-end: 18px; }
+.doctor-create-modal .ant-modal-body { padding: 22px 26px 24px; }
+.doctor-create-modal .ant-input-number { display: flex; align-items: center; }
+@media (max-width: 600px) {
+  .doctor-create-modal .ant-modal-header { padding: 18px; }
+  .doctor-create-modal .ant-modal-body { padding: 18px; }
+}
