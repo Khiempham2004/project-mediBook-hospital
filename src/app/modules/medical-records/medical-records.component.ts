@@ -25,6 +25,11 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   doctors: Doctor[] = [];
   summary: MedicalRecordSummary = { total: 0, draft: 0, signed: 0, archived: 0 };
   query: MedicalRecordQuery = { page: 1, limit: 10, search: '', doctorId: '', date: '', status: '' };
+  dateFilter: Date | null = null;
+  calendarOpen = false;
+  calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  readonly weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  readonly monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
   totalRecords = 0;
   totalPages = 1;
   loading = false;
@@ -86,6 +91,59 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   applyFilters(): void {
     this.query.page = 1;
     this.loadRecords();
+  }
+
+  onDateChanged(date: Date | null): void {
+    this.dateFilter = date;
+    this.query.date = date ? this.localDateString(date) : '';
+    this.applyFilters();
+  }
+
+  get calendarTitle(): string {
+    return `${this.monthNames[this.calendarMonth.getMonth()]} ${this.calendarMonth.getFullYear()}`;
+  }
+
+  get calendarDays(): { date: Date; day: number; currentMonth: boolean }[] {
+    const first = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth(), 1);
+    const startOffset = (first.getDay() + 6) % 7;
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(first.getFullYear(), first.getMonth(), index - startOffset + 1);
+      return { date, day: date.getDate(), currentMonth: date.getMonth() === first.getMonth() };
+    });
+  }
+
+  moveCalendarMonth(amount: number): void {
+    this.calendarMonth = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth() + amount, 1);
+  }
+
+  moveCalendarYear(amount: number): void {
+    this.calendarMonth = new Date(this.calendarMonth.getFullYear() + amount, this.calendarMonth.getMonth(), 1);
+  }
+
+  chooseCalendarDate(date: Date): void {
+    this.dateFilter = date;
+    this.query.date = this.localDateString(date);
+    this.calendarOpen = false;
+    this.applyFilters();
+  }
+
+  clearCalendarDate(): void {
+    this.dateFilter = null;
+    this.query.date = '';
+    this.calendarOpen = false;
+    this.applyFilters();
+  }
+
+  isSelectedCalendarDate(date: Date): boolean {
+    return !!this.dateFilter && this.localDateString(this.dateFilter) === this.localDateString(date);
+  }
+
+  isToday(date: Date): boolean {
+    return this.localDateString(date) === this.localDateString(new Date());
+  }
+
+  selectToday(): void {
+    this.chooseCalendarDate(new Date());
   }
 
   goToPage(page: number): void {
@@ -171,5 +229,10 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
     if (!value) return '—';
     const [year, month, day] = value.slice(0, 10).split('-');
     return `${day}/${month}/${year}`;
+  }
+
+  private localDateString(date: Date): string {
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return localDate.toISOString().slice(0, 10);
   }
 }

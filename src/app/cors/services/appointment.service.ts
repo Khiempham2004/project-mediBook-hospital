@@ -56,9 +56,9 @@ export class AppointmentService {
     ).pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  getAppointments(page = 1, limit = 10): Observable<ApiResponse<AppointmentItem[]>> {
+  getAppointments(page = 1, limit = 10, search = '', status = '', date = ''): Observable<ApiResponse<AppointmentItem[]>> {
     return this.http.get<ApiResponse<AppointmentItem[]>>(
-      `${this.apiUrl}/appointments`, { ...this.authOptions(), params: { page, limit } },
+      `${this.apiUrl}/appointments`, { ...this.authOptions(), params: { page, limit, ...(search.trim() ? { search: search.trim() } : {}), ...(status ? { status } : {}), ...(date ? { date } : {}) } },
     ).pipe(timeout({ first: this.requestTimeoutMs }));
   }
 

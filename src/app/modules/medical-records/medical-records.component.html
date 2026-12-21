@@ -40,8 +40,32 @@
         <nz-option [nzValue]="doctor._id" [nzLabel]="doctor.name"></nz-option>
         }
       </nz-select>
-      <input class="date-filter" nz-input type="date" [(ngModel)]="query.date"
-        (ngModelChange)="applyFilters()" aria-label="Lọc theo ngày khám" />
+      <div class="calendar-picker">
+        <button type="button" class="calendar-input" (click)="calendarOpen = !calendarOpen"
+          aria-label="Chọn ngày khám" [attr.aria-expanded]="calendarOpen">
+          {{ dateFilter ? formatDate(query.date) : 'Chọn ngày khám' }} <span aria-hidden="true">▦</span>
+        </button>
+        @if (calendarOpen) {
+        <div class="calendar-popup" role="dialog" aria-label="Chọn ngày khám">
+          <div class="calendar-heading">
+            <button type="button" (click)="moveCalendarYear(-1)" aria-label="Năm trước">«</button>
+            <button type="button" (click)="moveCalendarMonth(-1)" aria-label="Tháng trước">‹</button>
+            <strong>{{ calendarTitle }}</strong>
+            <button type="button" (click)="moveCalendarMonth(1)" aria-label="Tháng sau">›</button>
+            <button type="button" (click)="moveCalendarYear(1)" aria-label="Năm sau">»</button>
+          </div>
+          <div class="calendar-grid">
+            @for (weekday of weekdays; track weekday) { <span class="calendar-weekday">{{ weekday }}</span> }
+            @for (item of calendarDays; track item.date.getTime()) {
+            <button type="button" [class.other-month]="!item.currentMonth" [class.selected]="isSelectedCalendarDate(item.date)"
+              [class.today]="isToday(item.date)" (click)="chooseCalendarDate(item.date)"
+              [attr.aria-label]="item.day + ' ' + monthNames[item.date.getMonth()] + ' ' + item.date.getFullYear()">{{ item.day }}</button>
+            }
+          </div>
+          <button class="calendar-today" type="button" (click)="selectToday()">Hôm nay</button>
+        </div>
+        }
+      </div>
       <nz-select [(ngModel)]="query.status" (ngModelChange)="applyFilters()"
         nzPlaceHolder="Tất cả trạng thái" aria-label="Lọc theo trạng thái">
         <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>

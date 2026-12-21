@@ -9,6 +9,7 @@ import { AuthService } from '../../cors/services/auth.service';
   standalone: false,
 })
 export class AppointmentsComponent implements OnInit {
+  private searchTimer?: ReturnType<typeof setTimeout>;
   private appointmentsApi = inject(AppointmentService);
   private auth = inject(AuthService);
 
@@ -20,11 +21,16 @@ export class AppointmentsComponent implements OnInit {
   doctors: DoctorOption[] = [];
   availableSlots: { time: string; available: boolean }[] = [];
   selectedDoctorId = '';
-  selectedDate = '';
+  selectedDate: Date | null = null;
+  calendarOpen = false;
+  calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  readonly weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  readonly monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
   selectedTime = '';
   reason = '';
   searchTerm = '';
   statusFilter = '';
+  dateFilter: Date | null = null;
   loading = false;
   submitting = false;
   availabilityLoading = false;
@@ -32,7 +38,6 @@ export class AppointmentsComponent implements OnInit {
   busyAppointmentId = '';
   errorMessage = '';
   successMessage = '';
-  minDate = this.localDateString(new Date());
 
   get isAdmin(): boolean {
     return this.auth.getCurrentUser()?.role === 'admin';
@@ -45,15 +50,42 @@ export class AppointmentsComponent implements OnInit {
   get confirmedCount(): number { return this.appointments.filter((item) => item.status === 'confirmed').length; }
   get completedCount(): number { return this.appointments.filter((item) => item.status === 'completed').length; }
   get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get calendarCells(): Date[] {
+    const firstDay = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth(), 1).getDay();
+    const offset = (firstDay + 6) % 7;
+    return Array.from({ length: 42 }, (_, index) => new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth(), index - offset + 1));
+  }
+  get selectedDateLabel(): string {
+    return this.selectedDate ? `${String(this.selectedDate.getDate()).padStart(2, '0')}/${String(this.selectedDate.getMonth() + 1).padStart(2, '0')}/${this.selectedDate.getFullYear()}` : '';
+  }
 
-  get filteredAppointments(): AppointmentItem[] {
-    const query = this.searchTerm.trim().toLowerCase();
-    return this.appointments.filter((item) => {
-      const matchesStatus = !this.statusFilter || item.status === this.statusFilter;
-      const matchesQuery = !query || [item.patient?.name, item.patient?.email, item.doctor?.name]
-        .some((value) => value?.toLowerCase().includes(query));
-      return matchesStatus && matchesQuery;
-    });
+  changeCalendarMonth(offset: number): void {
+    this.calendarMonth = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth() + offset, 1);
+  }
+
+  changeCalendarYear(offset: number): void {
+    this.calendarMonth = new Date(this.calendarMonth.getFullYear() + offset, this.calendarMonth.getMonth(), 1);
+  }
+
+  isCurrentCalendarMonth(date: Date): boolean {
+    return date.getMonth() === this.calendarMonth.getMonth();
+  }
+
+  selectCalendarDate(date: Date): void {
+    if (this.disablePastDates(date)) return;
+    this.selectedDate = date;
+    this.calendarOpen = false;
+    this.onDoctorOrDateChanged();
+  }
+
+  selectToday(): void {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    this.selectCalendarDate(today);
+  }
+
+  isSelectedCalendarDate(date: Date): boolean {
+    return !!this.selectedDate && this.localDateString(date) === this.localDateString(this.selectedDate);
   }
 
   ngOnInit(): void {
@@ -64,7 +96,7 @@ export class AppointmentsComponent implements OnInit {
   loadAppointments(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.appointmentsApi.getAppointments(this.currentPage, this.pageSize).subscribe({
+    this.appointmentsApi.getAppointments(this.currentPage, this.pageSize, this.searchTerm, this.statusFilter, this.dateFilter ? this.localDateString(this.dateFilter) : '').subscribe({
       next: (response) => {
         this.appointments = response.data || [];
         this.totalAppointments = response.pagination?.total ?? this.appointments.length;
@@ -78,6 +110,27 @@ export class AppointmentsComponent implements OnInit {
         this.loading = false;
       },
     });
+  }
+
+  onSearchChanged(value: string): void {
+    this.searchTerm = value;
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.currentPage = 1;
+      this.loadAppointments();
+    }, 300);
+  }
+
+  onStatusChanged(status: string): void {
+    this.statusFilter = status;
+    this.currentPage = 1;
+    this.loadAppointments();
+  }
+
+  onDateChanged(date: Date | null): void {
+    this.dateFilter = date;
+    this.currentPage = 1;
+    this.loadAppointments();
   }
 
   goToPage(page: number): void {
@@ -103,7 +156,7 @@ export class AppointmentsComponent implements OnInit {
     this.errorMessage = '';
     if (!this.selectedDoctorId || !this.selectedDate) return;
     this.availabilityLoading = true;
-    this.appointmentsApi.getAvailability(this.selectedDoctorId, this.selectedDate).subscribe({
+    this.appointmentsApi.getAvailability(this.selectedDoctorId, this.localDateString(this.selectedDate)).subscribe({
       next: (response) => { this.availableSlots = response.data || []; this.availabilityLoading = false; },
       error: (error) => {
         this.errorMessage = error?.error?.message || (error?.name === 'TimeoutError' ? 'Máy chủ phản hồi quá lâu khi tải giờ khám.' : 'Không thể tải giờ khám.');
@@ -122,14 +175,14 @@ export class AppointmentsComponent implements OnInit {
     this.submitting = true;
     this.appointmentsApi.createAppointment({
       doctorId: this.selectedDoctorId,
-      date: this.selectedDate,
+      date: this.localDateString(this.selectedDate),
       time: this.selectedTime,
       reason: this.reason.trim(),
     }).subscribe({
       next: (response) => {
         this.successMessage = response.message || 'Đặt lịch khám thành công.';
         this.selectedDoctorId = '';
-        this.selectedDate = '';
+        this.selectedDate = null;
         this.selectedTime = '';
         this.availableSlots = [];
         this.reason = '';
@@ -172,6 +225,9 @@ export class AppointmentsComponent implements OnInit {
       completed: 'Hoàn tất',
     })[status];
   }
+
+  disablePastDates = (date: Date): boolean =>
+    this.localDateString(date) < this.localDateString(new Date());
 
   private localDateString(date: Date): string {
     const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);

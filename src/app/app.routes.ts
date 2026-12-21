@@ -114,10 +114,7 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
-            loadChildren: () =>
-              import('./modules/medical-records/medical-records.module').then(
-                (m) => m.MedicalRecordsModule,
-              ),
+            loadComponent: () => import('./modules/medical-records/patient-medical-records.component').then((m) => m.PatientMedicalRecordsComponent),
           },
           {
             path: 'payments',

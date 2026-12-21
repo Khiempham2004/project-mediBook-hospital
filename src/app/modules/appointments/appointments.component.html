@@ -41,9 +41,9 @@
       </div>
     </div>
     <div class="filter-bar">
-      <input class="search-box" nz-input type="search" [(ngModel)]="searchTerm"
+      <input class="search-box" nz-input type="search" [ngModel]="searchTerm" (ngModelChange)="onSearchChanged($event)"
         placeholder="Tìm bệnh nhân hoặc bác sĩ" aria-label="Tìm bệnh nhân hoặc bác sĩ" />
-      <nz-select [(ngModel)]="statusFilter" aria-label="Lọc theo trạng thái">
+      <nz-select [ngModel]="statusFilter" (ngModelChange)="onStatusChanged($event)" aria-label="Lọc theo trạng thái">
         <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>
         <nz-option nzValue="pending" nzLabel="Chờ xác nhận"></nz-option>
         <nz-option nzValue="confirmed" nzLabel="Đã xác nhận"></nz-option>
@@ -51,6 +51,8 @@
         <nz-option nzValue="completed" nzLabel="Đã hoàn thành"></nz-option>
         <nz-option nzValue="cancelled" nzLabel="Đã hủy"></nz-option>
       </nz-select>
+      <!-- <nz-date-picker [ngModel]="dateFilter" (ngModelChange)="onDateChanged($event)"
+        nzFormat="dd/MM/yyyy" nzPlaceHolder="Chọn ngày" aria-label="Lọc theo ngày khám"></nz-date-picker> -->
     </div>
     @if (errorMessage) {
     <div class="message error">{{ errorMessage }}</div>
@@ -68,7 +70,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of filteredAppointments; track item._id) {
+          @for (item of appointments; track item._id) {
           <tr>
             <td>
               <strong>{{ item.patient?.name }}</strong><small class="subtext">{{ item.patient?.email }}</small>
@@ -187,8 +189,30 @@
         </p>
         }
         <nz-form-item><nz-form-label nzRequired>Ngày khám</nz-form-label><nz-form-control>
-          <input nz-input name="date" type="date" [min]="minDate" required [(ngModel)]="selectedDate"
-            (ngModelChange)="onDoctorOrDateChanged()" />
+          <div class="calendar-picker">
+            <button class="calendar-input" type="button" (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám">
+              {{ selectedDateLabel || 'Chọn ngày khám' }} <span aria-hidden="true">▦</span>
+            </button>
+            @if (calendarOpen) {
+            <div class="calendar-popup" role="dialog" aria-label="Lịch chọn ngày">
+              <div class="calendar-heading">
+                <button type="button" (click)="changeCalendarYear(-1)" aria-label="Năm trước">«</button>
+                <button type="button" (click)="changeCalendarMonth(-1)" aria-label="Tháng trước">‹</button>
+                <strong>{{ monthNames[calendarMonth.getMonth()] }} {{ calendarMonth.getFullYear() }}</strong>
+                <button type="button" (click)="changeCalendarMonth(1)" aria-label="Tháng sau">›</button>
+                <button type="button" (click)="changeCalendarYear(1)" aria-label="Năm sau">»</button>
+              </div>
+              <div class="calendar-grid">
+                @for (day of weekDays; track day) { <span class="calendar-weekday">{{ day }}</span> }
+                @for (date of calendarCells; track $index) {
+                  <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)" [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
+                    (click)="selectCalendarDate(date)">{{ date.getDate() }}</button>
+                }
+              </div>
+              <button class="calendar-today" type="button" (click)="selectToday()">Hôm nay</button>
+            </div>
+            }
+          </div>
         </nz-form-control></nz-form-item>
         <fieldset class="slot-picker">
           <legend>Giờ khám</legend>

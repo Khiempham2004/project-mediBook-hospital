@@ -22,6 +22,15 @@ export class MedicalRecordService {
   private readonly apiUrl = 'http://localhost:3001/api/medical-records';
   private readonly requestTimeoutMs = 15000;
 
+  getPatientProfile() { return this.http.get<any>(`${this.apiUrl}/patient/me`, this.authOptions()); }
+  updatePatientProfile(data: { name: string; phone: string; dateOfBirth: string; gender: string; address: string }) {
+    return this.http.patch<any>(`${this.apiUrl}/patient/me`, data, this.authOptions());
+  }
+  getPatientVisits() { return this.http.get<any>(`${this.apiUrl}/patient/me/visits`, this.authOptions()); }
+  getPatientRecord(id: string) { return this.http.get<any>(`${this.apiUrl}/patient/me/records/${encodeURIComponent(id)}`, this.authOptions()); }
+  getPatientPrescriptions() { return this.http.get<any>(`${this.apiUrl}/patient/me/prescriptions`, this.authOptions()); }
+  getPatientLabResults() { return this.http.get<any>(`${this.apiUrl}/patient/me/lab-results`, this.authOptions()); }
+
   private authOptions() {
     const token = localStorage.getItem('accessToken');
     return {
