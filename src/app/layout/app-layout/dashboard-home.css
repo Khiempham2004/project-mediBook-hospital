@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.welcome-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 32px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(115deg, #087f79, #21aaa0);
+}
+
+.welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 16px;
+  background: #ffffff2b;
+  font-size: 26px;
+}
+
+.welcome-card p {
+  margin: 0 0 8px;
+  opacity: 0.8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.welcome-card h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+.welcome-card div>span {
+  opacity: 0.9;
+}
+
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.quick-links a {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-height: 120px;
+  padding: 22px;
+  border: 1px solid #e7edf5;
+  border-radius: 13px;
+  background: #fff;
+  color: #172b4d;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.quick-links a:hover {
+  transform: translateY(-2px);
+  border-color: #21aaa0;
+}
+
+.quick-links a span {
+  color: #74849a;
+  font-size: 13px;
+}
+
+.quick-links a i {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  color: #0b8f87;
+  font-size: 20px;
+  font-style: normal;
+}
+
+@media (max-width: 560px) {
+  .welcome-card {
+    align-items: flex-start;
+    padding: 22px;
+  }
+
+  .welcome-card h1 {
+    font-size: 21px;
+  }
+}

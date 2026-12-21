@@ -1,3 +1,270 @@
-<p>
-  appointments works!
-</p>
+<section class="admin-page">
+  @if (isAdmin || isDoctor) {
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">{{ isAdmin ? 'QUẢN TRỊ · LỊCH KHÁM' : 'BÁC SĨ · LỊCH KHÁM' }}</span>
+      <h1>{{ isAdmin ? 'Quản lý lịch khám' : 'Lịch khám của tôi' }}</h1>
+      <p>
+        {{
+        isAdmin
+        ? 'Theo dõi và xử lý lịch hẹn khám của bệnh nhân.'
+        : 'Theo dõi các lịch hẹn bệnh nhân đã đặt với bạn.'
+        }}
+      </p>
+    </div>
+    <div class="heading-actions">
+      <span class="result-count">{{ totalAppointments }} lịch hẹn</span><button type="button" class="secondary-button"
+        [disabled]="loading" (click)="loadAppointments()">
+        {{ loading ? 'Đang tải…' : 'Tải lại' }}
+      </button>
+    </div>
+  </header>
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>Tổng lịch hẹn</span><strong>{{ totalAppointments }}</strong><small>Toàn bộ lịch khám</small>
+    </article>
+    <article class="stat-card">
+      <span>Chờ xác nhận</span><strong>{{ pendingCount }}</strong><small>Cần xử lý</small>
+    </article>
+    <article class="stat-card">
+      <span>Đã xác nhận</span><strong>{{ confirmedCount }}</strong><small>Sẵn sàng tiếp nhận</small>
+    </article>
+    <article class="stat-card">
+      <span>Đã hoàn thành</span><strong>{{ completedCount }}</strong><small>Lịch khám đã kết thúc</small>
+    </article>
+  </div>
+  <section class="content-card">
+    <div class="section-heading">
+      <div>
+        <h2>Danh sách lịch khám</h2>
+        <p>Tìm và lọc lịch hẹn theo thông tin bệnh nhân.</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="searchTerm"
+          placeholder="Tìm bệnh nhân hoặc bác sĩ" aria-label="Tìm bệnh nhân hoặc bác sĩ" /></label>
+      <select [(ngModel)]="statusFilter" aria-label="Lọc theo trạng thái">
+        <option value="">Tất cả trạng thái</option>
+        <option value="pending">Chờ xác nhận</option>
+        <option value="confirmed">Đã xác nhận</option>
+        <option value="completed">Đã hoàn thành</option>
+        <option value="cancelled">Đã hủy</option>
+      </select>
+    </div>
+    @if (errorMessage) {
+    <div class="message error">{{ errorMessage }}</div>
+    }
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>BỆNH NHÂN</th>
+            <th>BÁC SĨ</th>
+            <th>CHUYÊN KHOA</th>
+            <th>NGÀY / GIỜ</th>
+            <th>TRẠNG THÁI</th>
+            <th>THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredAppointments; track item._id) {
+          <tr>
+            <td>
+              <strong>{{ item.patient?.name }}</strong><small class="subtext">{{ item.patient?.email }}</small>
+            </td>
+            <td>{{ item.doctor?.name }}</td>
+            <td>{{ item.specialty || item.doctor?.specialty || '—' }}</td>
+            <td>
+              {{ item.date }}<small class="subtext">{{ item.time }}</small>
+            </td>
+            <td>
+              <span class="status" [class]="'status ' + item.status">{{
+                statusLabel(item.status)
+                }}</span>
+            </td>
+            <td class="actions">
+              @if (isAdmin) {
+              @if (item.status === 'pending') {
+              <button type="button" class="text-button" [disabled]="busyAppointmentId === item._id"
+                (click)="setStatus(item, 'confirmed')">
+                {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Xác nhận' }}
+              </button>
+              }
+              @if (item.status === 'confirmed') {
+              <button type="button" class="text-button" [disabled]="busyAppointmentId === item._id"
+                (click)="setStatus(item, 'completed')">
+                {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Hoàn tất' }}
+              </button>
+              }
+              @if (item.status === 'pending' || item.status === 'confirmed') {
+              <button type="button" class="text-button danger" [disabled]="busyAppointmentId === item._id"
+                (click)="setStatus(item, 'cancelled')">
+                Hủy
+              </button>
+              }
+              }
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <span class="empty-icon">▦</span><strong>{{ loading ? 'Đang tải lịch khám…' : 'Chưa có lịch khám'
+                  }}</strong>
+                <p>
+                  {{
+                  loading
+                  ? 'Vui lòng chờ trong giây lát.'
+                  : 'Các lịch hẹn sẽ xuất hiện tại đây.'
+                  }}
+                </p>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPages > 1) {
+    <nav class="pagination" aria-label="Phân trang lịch khám">
+      <button type="button" [disabled]="currentPage === 1 || loading" (click)="goToPage(currentPage - 1)">
+        Trước
+      </button>
+      @for (page of pageNumbers; track page) {
+      <button type="button" [class.current]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null" [disabled]="loading" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      }
+      <button type="button" [disabled]="currentPage === totalPages || loading" (click)="goToPage(currentPage + 1)">
+        Sau
+      </button>
+    </nav>
+    }
+  </section>
+  } @else {
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">MEDIBOOK · ĐẶT LỊCH</span>
+      <h1>Đặt lịch khám</h1>
+      <p>Chọn bác sĩ, ngày và khung giờ phù hợp với bạn.</p>
+    </div>
+  </header>
+  <div class="patient-grid">
+    <section class="content-card booking-card">
+      <div class="section-heading">
+        <div>
+          <h2>Thông tin lịch khám</h2>
+          <p>Khung giờ khám từ thứ Hai đến thứ Bảy.</p>
+        </div>
+      </div>
+      @if (errorMessage) {
+      <div class="message error">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+      <div class="message success">{{ successMessage }}</div>
+      }
+      <form (ngSubmit)="bookAppointment()">
+        <label>Bác sĩ<select name="doctor" required [(ngModel)]="selectedDoctorId"
+            (ngModelChange)="onDoctorOrDateChanged()">
+            <option value="">Chọn bác sĩ</option>
+            @for (doctor of doctors; track doctor.id) {
+            <option [value]="doctor.id">{{ doctor.name }} · {{ doctor.specialty }}</option>
+            }
+          </select></label>
+        @if (doctors.length === 0) {
+        <p class="form-hint">
+          {{ doctorsLoading ? 'Đang tải danh sách bác sĩ…' : 'Chưa có bác sĩ khả dụng.' }}
+        </p>
+        }
+        <label>Ngày khám<input name="date" type="date" [min]="minDate" required [(ngModel)]="selectedDate"
+            (ngModelChange)="onDoctorOrDateChanged()" /></label>
+        <fieldset class="slot-picker">
+          <legend>Giờ khám</legend>
+          @if (!selectedDoctorId || !selectedDate) {
+          <p class="form-hint">Chọn bác sĩ và ngày để xem giờ còn trống.</p>
+          }
+          @if (availabilityLoading) {
+          <p class="form-hint">Đang tải giờ khám…</p>
+          }
+          @for (slot of availableSlots; track slot.time) {
+          <button type="button" class="slot" [class.selected]="selectedTime === slot.time" [disabled]="!slot.available"
+            (click)="selectedTime = slot.time">
+            {{ slot.time }}
+          </button>
+          } @empty {
+          @if (selectedDoctorId && selectedDate) {
+          <p class="form-hint">Không có giờ trống trong ngày này.</p>
+          }
+          }
+        </fieldset>
+        <label>Lý do khám<textarea name="reason" rows="3" maxlength="1000" [(ngModel)]="reason"
+            placeholder="Mô tả ngắn tình trạng cần khám (không bắt buộc)"></textarea>
+        </label>
+        <button class="primary-button submit-button" type="submit" [disabled]="submitting">
+          {{ submitting ? 'Đang gửi…' : 'Xác nhận đặt lịch' }}
+        </button>
+      </form>
+    </section>
+    <section class="content-card my-bookings">
+      <div class="section-heading">
+        <div>
+          <h2>Lịch khám của tôi</h2>
+          <p>Theo dõi trạng thái các lịch hẹn đã đặt.</p>
+        </div>
+      </div>
+      @if (errorMessage && appointments.length === 0) {
+      <div class="message error">{{ errorMessage }}</div>
+      }
+      <div class="appointment-list">
+        @for (item of appointments; track item._id) {
+        <article class="appointment-item">
+          <div class="appointment-date">
+            <strong>{{ item.date }}</strong><span>{{ item.time }}</span>
+          </div>
+          <div class="appointment-info">
+            <strong>{{ item.doctor?.name }}</strong><span>{{ item.specialty || item.doctor?.specialty }}</span><small>{{
+              item.reason || 'Khám tổng quát' }}</small>
+          </div>
+          <div class="appointment-controls">
+            <span [class]="'status ' + item.status">{{ statusLabel(item.status) }}</span>
+            @if (item.status === 'pending' || item.status === 'confirmed') {
+            <button type="button" class="text-button danger" [disabled]="busyAppointmentId === item._id"
+              (click)="cancelAppointment(item)">
+              {{ busyAppointmentId === item._id ? 'Đang hủy…' : 'Hủy lịch' }}
+            </button>
+            }
+          </div>
+        </article>
+        } @empty {
+        <div class="empty-state">
+          <span class="empty-icon">▦</span><strong>{{ loading ? 'Đang tải lịch khám…' : 'Bạn chưa có lịch khám'
+            }}</strong>
+          <p>
+            {{
+            loading ? 'Vui lòng chờ trong giây lát.' : 'Lịch hẹn mới sẽ xuất hiện tại đây.'
+            }}
+          </p>
+        </div>
+        }
+      </div>
+      @if (totalPages > 1) {
+      <nav class="pagination" aria-label="Phân trang lịch khám của tôi">
+        <button type="button" [disabled]="currentPage === 1 || loading" (click)="goToPage(currentPage - 1)">
+          Trước
+        </button>
+        @for (page of pageNumbers; track page) {
+        <button type="button" [class.current]="page === currentPage"
+          [attr.aria-current]="page === currentPage ? 'page' : null" [disabled]="loading" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        }
+        <button type="button" [disabled]="currentPage === totalPages || loading" (click)="goToPage(currentPage + 1)">
+          Sau
+        </button>
+      </nav>
+      }
+    </section>
+  </div>
+  }
+</section>

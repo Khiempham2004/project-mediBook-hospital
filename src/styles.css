@@ -1,1 +1,60 @@
 /* You can add global styles to this file, and also import other style files */
+
+.login-content .login-form-container nz-form-item input[nz-input]:not(.ant-input-status-error) {
+  height: 48px !important;
+  padding: 0 13px !important;
+  border: 1px solid #cdd7e2 !important;
+  border-radius: 9px !important;
+  color: #243b53;
+  font-family: Arial, sans-serif;
+  box-shadow: none;
+}
+
+.login-content .login-form-container nz-form-item input[nz-input]:not(.ant-input-status-error):focus {
+  border-color: #078fba !important;
+  box-shadow: 0 0 0 3px #078fba1a !important;
+  outline: 0;
+}
+
+.login-content .login-form-container nz-input-password {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #cdd7e2 !important;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.login-content .login-form-container nz-input-password:focus-within {
+  border-color: #078fba !important;
+  box-shadow: 0 0 0 3px #078fba1a;
+}
+
+.login-content .login-form-container nz-input-password input[nz-input] {
+  height: 46px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.login-content .login-form-container nz-input-password input[nz-input]:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+
+.login-content .login-form-container nz-form-item nz-input-password .ant-input-affix-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

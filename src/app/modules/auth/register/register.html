@@ -1,1 +1,70 @@
-<p>register works!</p>
+<div class="register-page register-page-zorro">
+  <section class="register-card">
+    <aside class="register-banner">
+      <a class="brand" routerLink="/login"><span class="brand-icon">M</span><span>MediBook</span></a>
+      <div class="banner-copy">
+        <span class="eyebrow">MEDIBOOK HEALTHCARE</span>
+        <h1>Bắt đầu hành trình chăm sóc sức khỏe của bạn.</h1>
+        <p>Tạo tài khoản để đặt lịch khám và quản lý thông tin sức khỏe dễ dàng.</p>
+      </div>
+      <small>© 2026 MediBook Healthcare</small>
+    </aside>
+
+    <main class="register-content">
+      <div class="top-link">Đã có tài khoản? <a routerLink="/login">Đăng nhập</a></div>
+      <div class="form-wrap">
+        <div class="heading-icon">✚  MediBook Hospital</div>
+        <h2>Tạo tài khoản</h2>
+        <p class="subtitle">Điền thông tin bên dưới để tham gia MediBook.</p>
+
+        @if (errorMessage) { <div class="alert error" role="alert">{{ errorMessage }}</div> }
+        @if (successMessage) {
+          <div class="alert success" role="status">
+            <span>{{ successMessage }}</span>
+            <button nz-button nzType="link" type="button" (click)="goToLogin()">Đăng nhập</button>
+          </div>
+        }
+
+        <form nz-form nzLayout="vertical" [formGroup]="formRegister" novalidate>
+          <nz-form-item>
+            <nz-form-label nzRequired>Họ và tên</nz-form-label>
+            <nz-form-control nzErrorTip="Vui lòng nhập họ và tên.">
+              <input nz-input formControlName="name" placeholder="Nguyễn Văn A" autocomplete="name" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>Email</nz-form-label>
+            <nz-form-control nzErrorTip="Vui lòng nhập địa chỉ email hợp lệ.">
+              <input nz-input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>Mật khẩu</nz-form-label>
+            <nz-form-control>
+              <nz-input-password [(nzVisible)]="showPassword" [nzVisibilityToggle]="true">
+                <input nz-input formControlName="password" placeholder="Ít nhất 8 ký tự" autocomplete="new-password" />
+              </nz-input-password>
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>Xác nhận mật khẩu</nz-form-label>
+            <nz-form-control>
+              <nz-input-password [(nzVisible)]="showConfirmPassword" [nzVisibilityToggle]="true">
+                <input nz-input formControlName="confirmPassword" placeholder="Nhập lại mật khẩu" autocomplete="new-password" />
+              </nz-input-password>
+            </nz-form-control>
+          </nz-form-item>
+
+          <button class="submit-button" nz-button nzType="primary" nzBlock type="submit" (click)="submit()">
+            {{ submitting ? 'Đang tạo tài khoản…' : 'Tạo tài khoản' }}
+          </button>
+        </form>
+        <p class="login-bottom">Đã có tài khoản? <a routerLink="/login">Đăng nhập ngay</a></p>
+        <p class="security-note">✦ Thông tin của bạn được bảo mật an toàn.</p>
+      </div>
+    </main>
+  </section>
+</div>

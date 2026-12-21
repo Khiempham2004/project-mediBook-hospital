@@ -1,3 +1,21 @@
-<p>
-  payments works!
-</p>
+<section class="admin-page">
+  <header class="page-heading">
+    <div><span class="eyebrow">QUẢN TRỊ · TÀI CHÍNH</span><h1>Quản lý thanh toán</h1><p>Theo dõi giao dịch và tình trạng thu phí khám chữa bệnh.</p></div>
+    <button class="primary-button" type="button">Tải báo cáo</button>
+  </header>
+  <div class="stats-grid">
+    <article class="stat-card"><span>Tổng giao dịch</span><strong>0</strong><small>Trong hệ thống</small></article>
+    <article class="stat-card"><span>Đã thanh toán</span><strong>0 ₫</strong><small>Giao dịch thành công</small></article>
+    <article class="stat-card"><span>Đang chờ</span><strong>0</strong><small>Chưa hoàn tất</small></article>
+    <article class="stat-card"><span>Đã hoàn tiền</span><strong>0 ₫</strong><small>Tổng tiền hoàn lại</small></article>
+  </div>
+  <section class="content-card">
+    <div class="section-heading"><div><h2>Giao dịch gần đây</h2><p>Tra cứu thanh toán theo mã giao dịch hoặc bệnh nhân.</p></div><span class="result-count">0 giao dịch</span></div>
+    <div class="filter-bar">
+      <label class="search-box"><span>⌕</span><input type="search" placeholder="Mã giao dịch hoặc bệnh nhân" aria-label="Tìm giao dịch"></label>
+      <select aria-label="Lọc theo trạng thái"><option value="">Tất cả trạng thái</option><option>Thành công</option><option>Đang chờ</option><option>Thất bại</option><option>Đã hoàn tiền</option></select>
+      <input type="date" aria-label="Lọc theo ngày giao dịch">
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>MÃ GIAO DỊCH</th><th>BỆNH NHÂN</th><th>NỘI DUNG</th><th>NGÀY THANH TOÁN</th><th>SỐ TIỀN</th><th>TRẠNG THÁI</th></tr></thead><tbody><tr><td colspan="6"><div class="empty-state"><span class="empty-icon">₫</span><strong>Chưa có giao dịch</strong><p>Các khoản thanh toán sẽ được hiển thị tại đây.</p></div></td></tr></tbody></table></div>
+  </section>
+</section>

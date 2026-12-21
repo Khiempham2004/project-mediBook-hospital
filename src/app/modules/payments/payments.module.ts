@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { PaymentsComponent } from './payments.component';
 import { PaymentsService } from '../../cors/services/payments.service';
 import { PaymentForm } from './component/payment-form/payment-form';
@@ -11,7 +12,7 @@ import { PaymentHistory } from './pages/payment-history/payment-history';
 import { PaymentResult } from './pages/payment-result/payment-result';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule.forChild([{ path: '', component: PaymentsComponent }])],
   declarations: [
     PaymentsComponent,
     PaymentForm,

@@ -1,13 +1,22 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../cors/services/auth.service';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 
 @Component({
-  imports: [ReactiveFormsModule, NzFormModule, NzInputModule, NzButtonModule, NzCheckboxModule],
+  imports: [
+    ReactiveFormsModule,
+    NzFormModule,
+    NzInputModule,
+    NzButtonModule,
+    NzCheckboxModule,
+    RouterLink,
+  ],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -16,42 +25,51 @@ export class LoginComponent implements OnInit {
   status: 'CREATE' | 'PUT' = 'CREATE';
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   showPassword = false;
   isLoading = false;
+  loginError = '';
   formLogin: FormGroup;
   constructor() {
     this.formLogin = this.fb.group({
-      email: [null, [Validators.required]],
-      password: [null, [Validators.required, Validators.minLength(5)]],
+      email: [null, [Validators.required, Validators.email]],
+      password: [null, [Validators.required]],
       rememberMe: [false],
     });
   }
   ngOnInit(): void {}
 
   login() {
-    if (this.formLogin.invalid) {
+    if (this.formLogin.invalid || this.isLoading) {
+      this.formLogin.markAllAsTouched();
       return;
     }
     const payload = {
-      email: this.formLogin.value.email,
+      email: String(this.formLogin.value.email ?? '').trim(),
       password: this.formLogin.value.password,
     };
     this.isLoading = true;
+    this.loginError = '';
+    this.authService.login(payload).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.router.navigateByUrl(this.authService.getDashboardUrl());
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.loginError =
+          error?.error?.message || 'Email hoặc mật khẩu không chính xác. Vui lòng thử lại.';
+      },
+    });
   }
   register() {
     this.router.navigate(['/register']);
   }
   onSubmit() {
     if (this.formLogin.invalid) {
-      Object.values(this.formLogin.controls).forEach((control) => {
-        if (control.invalid) {
-          control.markAllAsDirty();
-          control.updateValueAndValidity({ onlySelf: true });
-          this.formLogin.markAllAsTouched();
-        }
-        return;
-      });
+      this.formLogin.markAllAsTouched();
+      return;
     }
     this.login();
   }

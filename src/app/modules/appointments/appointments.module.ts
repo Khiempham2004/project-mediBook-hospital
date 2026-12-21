@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { AppointmentsComponent } from './appointments.component';
 import { AppointmentService } from '../../cors/services/appointment.service';
 import { DateSelect } from './component/date-select/date-select';
@@ -12,7 +14,7 @@ import { BookingSuccess } from './pages/booking-success/booking-success';
 import { MyAppointments } from './pages/my-appointments/my-appointments';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, RouterModule.forChild([{ path: '', component: AppointmentsComponent }])],
   declarations: [
     AppointmentsComponent,
     DateSelect,
