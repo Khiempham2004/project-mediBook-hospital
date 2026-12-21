@@ -1,0 +1,68 @@
+<div class="app-shell" [class.admin-layout]="user?.role === 'admin'">
+  <aside class="sidebar">
+    <a class="brand" [routerLink]="dashboardUrl">
+      <span class="brand-mark">M</span>
+      <span>MediBook</span>
+    </a>
+    @if (user?.role === 'admin') {
+      <div class="nav-label">QUẢN TRỊ HỆ THỐNG</div>
+      <nav aria-label="Admin navigation">
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>⌂</span>Tổng quan</a>
+        <a routerLink="/admin/appointments" routerLinkActive="active"><span>▦</span>Quản lý lịch khám</a>
+        <a routerLink="/admin/doctors" routerLinkActive="active"><span>✚</span>Quản lý bác sĩ</a>
+        <a routerLink="/admin/medical-records" routerLinkActive="active"><span>▤</span>Hồ sơ y tế</a>
+        <a routerLink="/admin/payments" routerLinkActive="active"><span>₫</span>Quản lý thanh toán</a>
+      </nav>
+    } @else if (user?.role === 'doctor') {
+      <div class="nav-label">KHÔNG GIAN BÁC SĨ</div>
+      <nav aria-label="Doctor navigation">
+        <a routerLink="/doctor" routerLinkActive="active"><span>⌂</span>Tổng quan</a>
+        <a routerLink="/doctor/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
+      </nav>
+    } @else {
+      <div class="nav-label">KHÔNG GIAN BỆNH NHÂN</div>
+      <nav aria-label="Patient navigation">
+        <a routerLink="/patient" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>⌂</span>Tổng quan</a>
+        <a routerLink="/patient/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
+        <a routerLink="/patient/payments" routerLinkActive="active"><span>₫</span>Thanh toán</a>
+      </nav>
+    }
+    <div class="sidebar-bottom">
+      <button class="logout" type="button" (click)="logout()">
+        <span>↪</span>
+        Đăng xuất
+      </button>
+    </div>
+  </aside>
+  
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        @if (user?.role === 'admin') {
+          <span class="eyebrow">MEDIBOOK ADMINISTRATION</span>
+          <strong>Hệ thống quản lý bệnh viện</strong>
+        } @else if (user?.role === 'doctor') {
+          <span class="eyebrow">MEDIBOOK DOCTOR</span>
+          <strong>Không gian bác sĩ</strong>
+        } @else {
+          <span class="eyebrow">MEDIBOOK PATIENT</span>
+          <strong>Không gian bệnh nhân</strong>
+        }
+      </div>
+
+      <div class="profile">
+        <span class="avatar">
+          {{ (user?.name).charAt(0).toUpperCase() }}
+        </span>
+        <span>
+          <b>{{ user?.name || 'Admin' }}</b>
+          <small>{{ user?.role === 'admin' ? 'Administrator' : user?.role === 'doctor' ? 'Bác sĩ' : 'Bệnh nhân' }}</small>
+        </span>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet />
+    </section>
+  </main>
+</div>

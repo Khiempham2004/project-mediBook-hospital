@@ -1,0 +1,82 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable, timeout } from 'rxjs';
+
+export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
+
+export interface DoctorOption {
+  id: string;
+  name: string;
+  specialty: string;
+  avatarUrl: string;
+  consultationFee: number;
+}
+
+export interface AppointmentItem {
+  _id: string;
+  patient: { _id: string; name: string; email: string };
+  doctor: { _id: string; name: string; specialty?: string };
+  date: string;
+  time: string;
+  specialty: string;
+  reason: string;
+  status: AppointmentStatus;
+  createdAt: string;
+}
+
+interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+  pagination?: { page: number; limit: number; total: number; totalPages: number };
+}
+
+@Injectable({ providedIn: 'root' })
+export class AppointmentService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3001/api';
+  private readonly requestTimeoutMs = 15000;
+
+  private authOptions() {
+    const token = localStorage.getItem('accessToken');
+    return {
+      headers: token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders(),
+    };
+  }
+
+  getDoctors(): Observable<ApiResponse<DoctorOption[]>> {
+    return this.http.get<ApiResponse<DoctorOption[]>>(`${this.apiUrl}/doctors`)
+      .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  getAvailability(doctorId: string, date: string): Observable<ApiResponse<{ time: string; available: boolean }[]>> {
+    return this.http.get<ApiResponse<{ time: string; available: boolean }[]>>(
+      `${this.apiUrl}/appointments/availability`,
+      { params: { doctorId, date } },
+    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  getAppointments(page = 1, limit = 10): Observable<ApiResponse<AppointmentItem[]>> {
+    return this.http.get<ApiResponse<AppointmentItem[]>>(
+      `${this.apiUrl}/appointments`, { ...this.authOptions(), params: { page, limit } },
+    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  createAppointment(data: { doctorId: string; date: string; time: string; reason: string }): Observable<ApiResponse<AppointmentItem>> {
+    return this.http.post<ApiResponse<AppointmentItem>>(
+      `${this.apiUrl}/appointments`, data, this.authOptions(),
+    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  cancelAppointment(id: string): Observable<ApiResponse<AppointmentItem>> {
+    return this.http.patch<ApiResponse<AppointmentItem>>(
+      `${this.apiUrl}/appointments/${id}/cancel`, {}, this.authOptions(),
+    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  updateStatus(id: string, status: AppointmentStatus): Observable<ApiResponse<AppointmentItem>> {
+    return this.http.patch<ApiResponse<AppointmentItem>>(
+      `${this.apiUrl}/appointments/${id}/status`, { status }, this.authOptions(),
+    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+}
