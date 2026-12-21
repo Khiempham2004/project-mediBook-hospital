@@ -5,6 +5,7 @@ import { MedicalRecordsComponent } from './medical-records.component';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzInputModule } from 'ng-zorro-antd/input';
+import { MedicalRecordService } from '../../cors/services/medical-record.service';
 @NgModule({
   imports: [
     CommonModule,
@@ -14,5 +15,6 @@ import { NzInputModule } from 'ng-zorro-antd/input';
     NzInputModule,
   ],
   declarations: [MedicalRecordsComponent],
+  providers : [MedicalRecordService]
 })
 export class MedicalRecordsModule {}

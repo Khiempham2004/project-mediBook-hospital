@@ -77,6 +77,18 @@ export const routes: Routes = [
                 (m) => m.AppointmentsModule,
               ),
           },
+          {
+            path: 'medical-records',
+            loadChildren: () =>
+              import('./modules/medical-records/medical-records.module').then(
+                (m) => m.MedicalRecordsModule,
+              ),
+          },
+          {
+            path: 'payments',
+            loadChildren: () =>
+              import('./modules/payments/payments.module').then((m) => m.PaymentsModule),
+          },
         ],
       },
 
@@ -98,6 +110,13 @@ export const routes: Routes = [
             loadChildren: () =>
               import('./modules/appointments/appointments.module').then(
                 (m) => m.AppointmentsModule,
+              ),
+          },
+          {
+            path: 'medical-records',
+            loadChildren: () =>
+              import('./modules/medical-records/medical-records.module').then(
+                (m) => m.MedicalRecordsModule,
               ),
           },
           {

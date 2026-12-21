@@ -18,12 +18,15 @@
       <nav aria-label="Doctor navigation">
         <a routerLink="/doctor" routerLinkActive="active"><span>⌂</span>Tổng quan</a>
         <a routerLink="/doctor/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
+        <a routerLink="/doctor/medical-records" routerLinkActive="active"><span>▤</span>Hồ sơ y tế</a>
+        <a routerLink="/doctor/payments" routerLinkActive="active"><span>₫</span>Thanh toán</a>
       </nav>
     } @else {
       <div class="nav-label">KHÔNG GIAN BỆNH NHÂN</div>
       <nav aria-label="Patient navigation">
         <a routerLink="/patient" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>⌂</span>Tổng quan</a>
         <a routerLink="/patient/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
+        <a routerLink="/patient/medical-records" routerLinkActive="active"><span>▤</span>Hồ sơ y tế</a>
         <a routerLink="/patient/payments" routerLinkActive="active"><span>₫</span>Thanh toán</a>
       </nav>
     }
@@ -52,7 +55,7 @@
 
       <div class="profile">
         <span class="avatar">
-          {{ (user?.name).charAt(0).toUpperCase() }}
+          {{ (user?.name || 'A').charAt(0).toUpperCase() }}
         </span>
         <span>
           <b>{{ user?.name || 'Admin' }}</b>

@@ -19,7 +19,16 @@ import { BookingSuccess } from './pages/booking-success/booking-success';
 import { MyAppointments } from './pages/my-appointments/my-appointments';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, NzButtonModule, NzDatePickerModule, NzFormModule, NzInputModule, NzSelectModule, RouterModule.forChild([{ path: '', component: AppointmentsComponent }])],
+  imports: [
+    CommonModule,
+    FormsModule,
+    NzButtonModule,
+    NzDatePickerModule,
+    NzFormModule,
+    NzInputModule,
+    NzSelectModule,
+    RouterModule.forChild([{ path: '', component: AppointmentsComponent }]),
+  ],
   declarations: [
     AppointmentsComponent,
     DateSelect,

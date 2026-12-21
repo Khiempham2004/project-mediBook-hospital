@@ -7,6 +7,7 @@ import { AuthService } from '../../cors/services/auth.service';
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.css',
+  standalone : true
 })
 export class AppLayout {
   private auth = inject(AuthService);

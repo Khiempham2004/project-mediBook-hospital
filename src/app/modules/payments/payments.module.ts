@@ -32,6 +32,6 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
     PaymentHistory,
     PaymentResult,
   ],
-  providers: [PaymentsService],
+  providers: [PaymentsComponent],
 })
 export class PaymentsModule {}
