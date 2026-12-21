@@ -51,8 +51,8 @@ export const routes: Routes = [
           },
           {
             path: 'payments',
-            loadChildren: () =>
-              import('./modules/payments/payments.module').then((m) => m.PaymentsModule),
+            loadComponent: () =>
+              import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
           },
         ],
       },
@@ -79,15 +79,15 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
-            loadChildren: () =>
-              import('./modules/medical-records/medical-records.module').then(
-                (m) => m.MedicalRecordsModule,
+            loadComponent: () =>
+              import('./modules/medical-records/medical-records.component').then(
+                (m) => m.MedicalRecordsComponent,
               ),
           },
           {
             path: 'payments',
-            loadChildren: () =>
-              import('./modules/payments/payments.module').then((m) => m.PaymentsModule),
+            loadComponent: () =>
+              import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
           },
         ],
       },

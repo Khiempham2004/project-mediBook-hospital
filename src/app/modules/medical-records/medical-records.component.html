@@ -32,10 +32,13 @@
     <div class="filter-bar">
       <input class="search-box" nz-input type="search" placeholder="Tên bệnh nhân hoặc mã hồ sơ"
         aria-label="Tìm hồ sơ y tế" />
-      <nz-select aria-label="Lọc theo khoa"><nz-option nzValue="" nzLabel="Tất cả khoa"></nz-option><nz-option
-          nzValue="internal" nzLabel="Nội khoa"></nz-option><nz-option nzValue="surgery"
-          nzLabel="Ngoại khoa"></nz-option><nz-option nzValue="pediatrics" nzLabel="Nhi khoa"></nz-option></nz-select>
-      <nz-date-picker nzFormat="dd/MM/yyyy" aria-label="Lọc theo ngày"></nz-date-picker>
+      <nz-select aria-label="Lọc theo khoa">
+        <nz-option nzValue="" nzLabel="Tất cả khoa"></nz-option>
+        <nz-option nzValue="internal" nzLabel="Nội khoa"></nz-option>
+        <nz-option nzValue="surgery" nzLabel="Ngoại khoa"></nz-option>
+        <nz-option nzValue="pediatrics" nzLabel="Nhi khoa"></nz-option>
+      </nz-select>
+      <!-- <nz-date-picker nzFormat="dd/MM/yyyy" aria-label="Lọc theo ngày"></nz-date-picker> -->
     </div>
     <div class="table-wrap">
       <table>
