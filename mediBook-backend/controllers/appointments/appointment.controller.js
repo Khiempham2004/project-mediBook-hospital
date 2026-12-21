@@ -58,7 +58,7 @@ const getAllAvailability = async (req, res) => {
                 .status(404)
                 .json({ success: false, message: "Không tìm thấy bác sĩ." });
 
-        const taken = await Appointment.find({
+        const taken = await appointmentModel.find({
             doctor: doctorId,
             date,
             status: { $in: ["pending", "confirmed"] },
@@ -120,7 +120,7 @@ const createAppointment = async (req, res) => {
             });
 
         const activeSlot = `${doctorId}:${date}:${time}`;
-        const appointment = await Appointment.create({
+        const appointment = await appointmentModel.create({
             patient: req.user._id,
             doctor: doctor._id,
             date,
@@ -163,14 +163,14 @@ const getAllAppointment = async (req, res) => {
         const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
         const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
         const [appointments, total] = await Promise.all([
-            Appointment.find(filter)
+            appointmentModel.find(filter)
                 .populate("patient", "name email")
                 .populate("doctor", "name specialty")
                 .sort({ date: 1, time: 1, createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean(),
-            Appointment.countDocuments(filter),
+            appointmentModel.countDocuments(filter),
         ]);
         return res.json({
             success: true,
@@ -237,7 +237,7 @@ const putAppointmentStatus = async (req, res) => {
             .json({ success: false, message: "Trạng thái cập nhật không hợp lệ." });
     }
     try {
-        const appointment = await Appointment.findById(req.params.id);
+        const appointment = await appointmentModel.findById(req.params.id);
         if (!appointment)
             return res
                 .status(404)
