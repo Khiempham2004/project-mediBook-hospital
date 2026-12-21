@@ -164,7 +164,13 @@ export class AppointmentsComponent implements OnInit {
   }
 
   statusLabel(status: AppointmentStatus): string {
-    return ({ pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', cancelled: 'Đã hủy', completed: 'Hoàn tất' })[status];
+    return ({
+      pending: 'Chờ xác nhận',
+      confirmed: 'Đã xác nhận',
+      checked_in: 'Bệnh nhân đã đến',
+      cancelled: 'Đã hủy',
+      completed: 'Hoàn tất',
+    })[status];
   }
 
   private localDateString(date: Date): string {

@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
@@ -16,6 +17,7 @@ import { MedicalRecordList } from './pages/medical-record-list/medical-record-li
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
     RouterModule.forChild([{ path: '', component: MedicalRecordsComponent }]),
     NzSelectModule,
     NzDatePickerModule,

@@ -47,6 +47,7 @@
         <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>
         <nz-option nzValue="pending" nzLabel="Chờ xác nhận"></nz-option>
         <nz-option nzValue="confirmed" nzLabel="Đã xác nhận"></nz-option>
+        <nz-option nzValue="checked_in" nzLabel="Bệnh nhân đã đến"></nz-option>
         <nz-option nzValue="completed" nzLabel="Đã hoàn thành"></nz-option>
         <nz-option nzValue="cancelled" nzLabel="Đã hủy"></nz-option>
       </nz-select>
@@ -90,16 +91,23 @@
                 {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Xác nhận' }}
               </button>
               }
-              @if (item.status === 'confirmed') {
-              <button type="button" class="text-button" [disabled]="busyAppointmentId === item._id"
-                (click)="setStatus(item, 'completed')">
-                {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Hoàn tất' }}
-              </button>
-              }
               @if (item.status === 'pending' || item.status === 'confirmed') {
               <button type="button" class="text-button danger" [disabled]="busyAppointmentId === item._id"
                 (click)="setStatus(item, 'cancelled')">
                 Hủy
+              </button>
+              }
+              } @else if (isDoctor) {
+              @if (item.status === 'confirmed') {
+              <button type="button" class="text-button" [disabled]="busyAppointmentId === item._id"
+                (click)="setStatus(item, 'checked_in')">
+                {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Xác nhận bệnh nhân đã đến' }}
+              </button>
+              }
+              @if (item.status === 'checked_in') {
+              <button type="button" class="text-button" [disabled]="busyAppointmentId === item._id"
+                (click)="setStatus(item, 'completed')">
+                {{ busyAppointmentId === item._id ? 'Đang lưu…' : 'Hoàn tất khám' }}
               </button>
               }
               }

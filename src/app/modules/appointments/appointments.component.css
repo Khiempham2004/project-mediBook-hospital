@@ -22,11 +22,18 @@ h2 { margin: 0 0 5px; font-size: 17px; }
 .pagination button { min-width: 34px; min-height: 34px; padding: 0 10px; border: 1px solid #dce5ee; border-radius: 7px; background: #fff; color: #53657c; font: inherit; font-size: 12px; cursor: pointer; }
 .pagination button.current { border-color: #0b8f87; background: #0b8f87; color: #fff; }
 .pagination button:disabled { opacity: .5; cursor: default; }
-.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; }
-.filter-bar input, .filter-bar select { min-height: 40px; padding: 0 12px; border: 1px solid #dce5ee; border-radius: 8px; background: #fff; color: #53657c; font: inherit; font-size: 13px; }
-.search-box { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 180px; padding: 0 11px; border: 1px solid #dce5ee; border-radius: 8px; color: #8291a4; }
-.search-box input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; }
-.search-box span { font-size: 20px; }
+.filter-bar { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 16px; }
+.filter-bar input.search-box { box-sizing: border-box; flex: 1 1 0; width: 0; min-width: 180px; height: 44px; padding: 0 14px; border: 1px solid #dce5ee; border-radius: 9px; background: #fff; color: #334a63; font: inherit; font-size: 14px; }
+.filter-bar input.search-box::placeholder { color: #9aa8b8; }
+.filter-bar input.search-box:focus { border-color: #0b8f87; outline: 3px solid #0b8f871a; }
+.filter-bar nz-select { display: block; flex: 0 1 210px; width: 210px; min-width: 180px; }
+:host ::ng-deep .filter-bar nz-select .ant-select-selector { box-sizing: border-box; height: 44px !important; padding: 0 13px !important; border-color: #dce5ee !important; border-radius: 9px !important; box-shadow: none !important; }
+:host ::ng-deep .filter-bar nz-select .ant-select-selection-item { line-height: 42px !important; color: #53657c; }
+:host ::ng-deep .filter-bar nz-select.ant-select-focused .ant-select-selector { border-color: #0b8f87 !important; }
+:host ::ng-deep .ant-select-single.ant-select {
+    height: 44px !important;
+    font-size: 14px;
+}
 .table-wrap { overflow-x: auto; border: 1px solid #edf1f6; border-radius: 9px; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th { padding: 13px 14px; background: #f8fafc; color: #8291a4; font-size: 10px; letter-spacing: .6px; white-space: nowrap; }
@@ -54,6 +61,7 @@ td { border-top: 1px solid #edf1f6; }
 .subtext { display: block; margin-top: 4px; color: #8291a4; font-size: 11px; }
 .status { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: #fff7e6; color: #ad6800; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .status.confirmed { background: #e6f4ff; color: #1677b8; }
+.status.checked_in { background: #eaf7f6; color: #087d76; }
 .status.cancelled { background: #fff1f0; color: #c53c37; }
 .status.completed { background: #eaf7f1; color: #16804a; }
 .actions { min-width: 132px; }
@@ -69,4 +77,4 @@ td { border-top: 1px solid #edf1f6; }
 .appointment-controls { display: grid; justify-items: end; gap: 6px; }
 @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .patient-grid { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .page-heading, .section-heading { align-items: flex-start; flex-direction: column; } h1 { font-size: 22px; } .filter-bar { flex-direction: column; } .content-card { padding: 16px; } .appointment-item { grid-template-columns: 72px minmax(0, 1fr); } .appointment-controls { grid-column: 2; justify-items: start; display: flex; align-items: center; } }
+@media (max-width: 700px) { .page-heading, .section-heading { align-items: flex-start; flex-direction: column; } h1 { font-size: 22px; } .filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .filter-bar input.search-box { grid-column: 1 / -1; width: 100%; min-width: 0; } .filter-bar nz-select { width: 100%; min-width: 0; } .content-card { padding: 16px; } .appointment-item { grid-template-columns: 72px minmax(0, 1fr); } .appointment-controls { grid-column: 2; justify-items: start; display: flex; align-items: center; } }

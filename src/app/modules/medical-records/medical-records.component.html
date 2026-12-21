@@ -3,66 +3,171 @@
     <div>
       <span class="eyebrow">QUẢN TRỊ · CHUYÊN MÔN</span>
       <h1>Hồ sơ y tế</h1>
-      <p>Tra cứu hồ sơ khám chữa bệnh và thông tin điều trị.</p>
+      <p>Tra cứu hồ sơ phục vụ quản trị. Nội dung chuyên môn chỉ được xem, không thể chỉnh sửa.</p>
     </div>
-    <button class="primary-button" type="button">+ Tạo hồ sơ</button>
+    <button class="secondary-button" type="button" [disabled]="loading" (click)="loadRecords()">
+      {{ loading ? 'Đang tải…' : 'Tải lại' }}
+    </button>
   </header>
+
+  @if (errorMessage) { <div class="message error" role="alert">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="message success" role="status">{{ successMessage }}</div> }
+
   <div class="stats-grid">
-    <article class="stat-card">
-      <span>Tổng hồ sơ</span><strong>0</strong><small>Hồ sơ bệnh án</small>
-    </article>
-    <article class="stat-card">
-      <span>Tạo hôm nay</span><strong>0</strong><small>Hồ sơ mới</small>
-    </article>
-    <article class="stat-card">
-      <span>Đang điều trị</span><strong>0</strong><small>Bệnh nhân đang theo dõi</small>
-    </article>
-    <article class="stat-card">
-      <span>Đã hoàn tất</span><strong>0</strong><small>Đợt điều trị kết thúc</small>
-    </article>
+    <article class="stat-card"><span>Tổng hồ sơ</span><strong>{{ summary.total }}</strong><small>Trong hệ thống</small></article>
+    <article class="stat-card"><span>Bản nháp</span><strong>{{ summary.draft }}</strong><small>Chưa được bác sĩ ký</small></article>
+    <article class="stat-card"><span>Đã ký</span><strong>{{ summary.signed }}</strong><small>Hồ sơ chuyên môn hoàn tất</small></article>
+    <article class="stat-card"><span>Đã lưu trữ</span><strong>{{ summary.archived }}</strong><small>Được lưu trữ quản trị</small></article>
   </div>
+
   <section class="content-card">
     <div class="section-heading">
       <div>
         <h2>Danh sách hồ sơ</h2>
-        <p>Tìm hồ sơ theo bệnh nhân, mã hồ sơ hoặc bác sĩ phụ trách.</p>
+        <p>Tìm theo tên, mã bệnh nhân, mã hồ sơ hoặc số điện thoại.</p>
       </div>
-      <span class="result-count">0 hồ sơ</span>
+      <span class="result-count">{{ totalRecords }} hồ sơ</span>
     </div>
+
     <div class="filter-bar">
-      <input class="search-box" nz-input type="search" placeholder="Tên bệnh nhân hoặc mã hồ sơ"
+      <input class="search-box" nz-input type="search" [ngModel]="query.search"
+        (ngModelChange)="onSearchChanged($event)" placeholder="Tên, mã hồ sơ, mã bệnh nhân hoặc số điện thoại"
         aria-label="Tìm hồ sơ y tế" />
-      <nz-select aria-label="Lọc theo khoa">
-        <nz-option nzValue="" nzLabel="Tất cả khoa"></nz-option>
-        <nz-option nzValue="internal" nzLabel="Nội khoa"></nz-option>
-        <nz-option nzValue="surgery" nzLabel="Ngoại khoa"></nz-option>
-        <nz-option nzValue="pediatrics" nzLabel="Nhi khoa"></nz-option>
+      <nz-select [(ngModel)]="query.doctorId" (ngModelChange)="applyFilters()"
+        nzPlaceHolder="Tất cả bác sĩ" aria-label="Lọc theo bác sĩ">
+        <nz-option nzValue="" nzLabel="Tất cả bác sĩ"></nz-option>
+        @for (doctor of doctors; track doctor._id) {
+        <nz-option [nzValue]="doctor._id" [nzLabel]="doctor.name"></nz-option>
+        }
       </nz-select>
-      <!-- <nz-date-picker nzFormat="dd/MM/yyyy" aria-label="Lọc theo ngày"></nz-date-picker> -->
+      <input class="date-filter" nz-input type="date" [(ngModel)]="query.date"
+        (ngModelChange)="applyFilters()" aria-label="Lọc theo ngày khám" />
+      <nz-select [(ngModel)]="query.status" (ngModelChange)="applyFilters()"
+        nzPlaceHolder="Tất cả trạng thái" aria-label="Lọc theo trạng thái">
+        <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>
+        <nz-option nzValue="draft" nzLabel="Bản nháp"></nz-option>
+        <nz-option nzValue="signed" nzLabel="Đã ký"></nz-option>
+        <nz-option nzValue="archived" nzLabel="Đã lưu trữ"></nz-option>
+      </nz-select>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>MÃ HỒ SƠ</th>
-            <th>BỆNH NHÂN</th>
+            <th>MÃ BỆNH NHÂN</th>
+            <th>TÊN BỆNH NHÂN</th>
             <th>BÁC SĨ PHỤ TRÁCH</th>
             <th>NGÀY KHÁM</th>
             <th>CHẨN ĐOÁN</th>
-            <th></th>
+            <th>TRẠNG THÁI</th>
+            <th>THAO TÁC</th>
           </tr>
         </thead>
         <tbody>
+          @for (record of records; track record._id) {
           <tr>
-            <td colspan="6">
-              <div class="empty-state">
-                <span class="empty-icon">▤</span><strong>Chưa có hồ sơ y tế</strong>
-                <p>Hồ sơ khám chữa bệnh sẽ xuất hiện tại đây.</p>
-              </div>
+            <td><strong>{{ record.recordCode }}</strong></td>
+            <td class="id-cell">{{ record.patient?._id }}</td>
+            <td><strong>{{ record.patient?.name || 'Không rõ' }}</strong><small class="subtext">{{ record.patient?.phone || 'Chưa có số điện thoại' }}</small></td>
+            <td>{{ record.doctor?.name || 'Không rõ' }}</td>
+            <td>{{ formatDate(record.visitDate) }}</td>
+            <td class="diagnosis-cell">{{ record.diagnosis || 'Chưa cập nhật' }}</td>
+            <td><span class="status" [class]="'status ' + statusClass(record)">{{ recordStatusLabel(record) }}</span></td>
+            <td class="actions">
+              <button type="button" class="text-button" (click)="openDetail(record)">Chi tiết</button>
+              <button type="button" class="text-button" [class.danger]="record.adminStatus === 'active'"
+                [disabled]="record.clinicalStatus === 'draft' && record.adminStatus === 'active'"
+                (click)="openStatusDialog(record)">
+                {{ record.adminStatus === 'archived' ? 'Khôi phục' : 'Lưu trữ' }}
+              </button>
             </td>
           </tr>
+          } @empty {
+          <tr><td colspan="8">
+            <div class="empty-state">
+              <span class="empty-icon">▤</span>
+              <strong>{{ loading ? 'Đang tải hồ sơ y tế…' : 'Chưa có hồ sơ y tế' }}</strong>
+              <p>{{ loading ? 'Vui lòng chờ trong giây lát.' : 'Hồ sơ được tạo từ dữ liệu khám thực tế sẽ xuất hiện tại đây.' }}</p>
+            </div>
+          </td></tr>
+          }
         </tbody>
       </table>
     </div>
+
+    @if (totalPages > 1) {
+    <nav class="pagination" aria-label="Phân trang hồ sơ y tế">
+      <button type="button" [disabled]="query.page === 1 || loading" (click)="goToPage(query.page - 1)">Trước</button>
+      @for (page of pageNumbers; track page) {
+      <button type="button" [class.current]="page === query.page" [attr.aria-current]="page === query.page ? 'page' : null"
+        [disabled]="loading" (click)="goToPage(page)">{{ page }}</button>
+      }
+      <button type="button" [disabled]="query.page === totalPages || loading" (click)="goToPage(query.page + 1)">Sau</button>
+    </nav>
+    }
   </section>
 </section>
+
+@if (detailOpen) {
+<div class="modal-backdrop" (click)="closeDetail()">
+  <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="record-detail-title" (click)="$event.stopPropagation()">
+    <header class="modal-heading">
+      <div><span class="eyebrow">CHI TIẾT HỒ SƠ</span><h2 id="record-detail-title">{{ selectedRecord?.recordCode || 'Hồ sơ y tế' }}</h2></div>
+      <button class="close-button" type="button" aria-label="Đóng" (click)="closeDetail()">×</button>
+    </header>
+    @if (detailLoading) { <div class="modal-message">Đang tải chi tiết hồ sơ…</div> }
+    @if (detailError) { <div class="message error">{{ detailError }}</div> }
+    @if (selectedRecord) {
+    <div class="detail-grid">
+      <div><span>Bệnh nhân</span><strong>{{ selectedRecord.patient?.name }}</strong><small>{{ selectedRecord.patient?.phone || selectedRecord.patient?.email }}</small></div>
+      <div><span>Mã bệnh nhân</span><strong>{{ selectedRecord.patient?._id }}</strong></div>
+      <div><span>Bác sĩ phụ trách</span><strong>{{ selectedRecord.doctor?.name }}</strong><small>{{ selectedRecord.doctor?.specialty }}</small></div>
+      <div><span>Ngày khám</span><strong>{{ formatDate(selectedRecord.visitDate) }} · {{ selectedRecord.appointment?.time }}</strong></div>
+      <div class="full-width"><span>Chẩn đoán</span><p>{{ selectedRecord.diagnosis || 'Chưa cập nhật' }}</p></div>
+      <div class="full-width"><span>Kết luận chuyên môn</span><p>{{ selectedRecord.conclusion || 'Chưa cập nhật' }}</p></div>
+      <div class="full-width"><span>Kế hoạch điều trị</span><p>{{ selectedRecord.treatmentPlan || 'Chưa cập nhật' }}</p></div>
+      <div class="full-width"><span>Đơn thuốc</span>
+        @if (selectedRecord.prescriptions?.length) {
+        <ul class="prescription-list">
+          @for (item of selectedRecord.prescriptions; track $index) {
+          <li><strong>{{ item.name }}</strong><span>{{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}</span><small>{{ item.instructions }}</small></li>
+          }
+        </ul>
+        } @else { <p>Không có thông tin đơn thuốc.</p> }
+      </div>
+    </div>
+    <div class="audit-section">
+      <h3>Lịch sử thao tác quản trị</h3>
+      @if (selectedRecord.adminStatusHistory?.length) {
+      @for (entry of selectedRecord.adminStatusHistory; track entry._id) {
+      <div class="audit-entry"><strong>{{ entry.actor?.name || 'Quản trị viên' }}</strong><span>{{ entry.from === 'active' ? 'Đang hoạt động' : 'Đã lưu trữ' }} → {{ entry.to === 'active' ? 'Đang hoạt động' : 'Đã lưu trữ' }}</span><small>{{ entry.reason }} · {{ entry.changedAt | date:'dd/MM/yyyy HH:mm' }}</small></div>
+      }
+      } @else { <p class="muted">Chưa có thao tác quản trị.</p> }
+    </div>
+    <footer class="modal-actions">
+      <button class="secondary-button" type="button" (click)="closeDetail()">Đóng</button>
+      <button class="primary-button" type="button" [disabled]="selectedRecord.clinicalStatus === 'draft' && selectedRecord.adminStatus === 'active'"
+        (click)="openStatusDialog(selectedRecord)">{{ selectedRecord.adminStatus === 'archived' ? 'Khôi phục hồ sơ' : 'Lưu trữ hồ sơ' }}</button>
+    </footer>
+    }
+  </section>
+</div>
+}
+
+@if (statusDialogOpen) {
+<div class="modal-backdrop status-backdrop" (click)="closeStatusDialog()">
+  <section class="status-modal" role="dialog" aria-modal="true" aria-labelledby="status-dialog-title" (click)="$event.stopPropagation()">
+    <h2 id="status-dialog-title">{{ statusTarget === 'archived' ? 'Lưu trữ hồ sơ' : 'Khôi phục hồ sơ' }}</h2>
+    <p>Thao tác này chỉ đổi trạng thái quản trị, không sửa nội dung chuyên môn.</p>
+    @if (statusError) { <div class="message error" role="alert">{{ statusError }}</div> }
+    <label for="status-reason">Lý do thao tác</label>
+    <textarea id="status-reason" nz-input rows="3" maxlength="500" [(ngModel)]="statusReason" placeholder="Nhập lý do (ít nhất 5 ký tự)"></textarea>
+    <footer class="modal-actions">
+      <button class="secondary-button" type="button" [disabled]="statusSaving" (click)="closeStatusDialog()">Hủy</button>
+      <button class="primary-button" type="button" [disabled]="statusSaving" (click)="saveAdminStatus()">{{ statusSaving ? 'Đang lưu…' : 'Xác nhận' }}</button>
+    </footer>
+  </section>
+</div>
+}
