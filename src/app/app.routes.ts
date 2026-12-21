@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AppLayout } from './layout/app-layout/app-layout';
 import { authGuard } from './cors/guards/auth.guard';
 import { roleGuard } from './cors/guards/role.guard';
+import { DoctorLayout } from './layout/doctor-layout/doctor-layout';
 
 export const routes: Routes = [
   {
@@ -15,11 +16,11 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: AppLayout,
     canActivate: [authGuard],
     children: [
       {
         path: 'admin',
+        component: AppLayout,
         canActivate: [roleGuard],
         data: { roles: ['admin'] },
         children: [
@@ -43,15 +44,15 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
-            loadComponent: () =>
-              import('./modules/medical-records/medical-records.component').then(
-                (m) => m.MedicalRecordsComponent,
+            loadChildren: () =>
+              import('./modules/medical-records/medical-records.module').then(
+                (m) => m.MedicalRecordsModule,
               ),
           },
           {
             path: 'payments',
-            loadComponent: () =>
-              import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
+            loadChildren: () =>
+              import('./modules/payments/payments.module').then((m) => m.PaymentsModule),
           },
         ],
       },
@@ -59,6 +60,7 @@ export const routes: Routes = [
       // DOCTOR
       {
         path: 'doctor',
+        component: DoctorLayout,
         canActivate: [roleGuard],
         data: { roles: ['doctor'] },
         children: [
@@ -81,6 +83,7 @@ export const routes: Routes = [
       // PATIENT
       {
         path: 'patient',
+        component: AppLayout,
         canActivate: [roleGuard],
         data: { roles: ['patient'] },
         children: [
@@ -99,8 +102,8 @@ export const routes: Routes = [
           },
           {
             path: 'payments',
-            loadComponent: () =>
-              import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
+            loadChildren: () =>
+              import('./modules/payments/payments.module').then((m) => m.PaymentsModule),
           },
         ],
       },

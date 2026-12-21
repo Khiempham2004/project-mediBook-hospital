@@ -12,10 +12,18 @@ import { PaymentHistory } from './pages/payment-history/payment-history';
 import { PaymentResult } from './pages/payment-result/payment-result';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzSelectModule } from 'ng-zorro-antd/select';
 
 @NgModule({
-  imports: [CommonModule, NzDatePickerModule, NzInputModule, RouterModule.forChild([{ path: '', component: PaymentsComponent }])],
+  imports: [
+    CommonModule,
+    NzDatePickerModule,
+    NzInputModule,
+    NzSelectModule,
+    RouterModule.forChild([{ path: '', component: PaymentsComponent }]),
+  ],
   declarations: [
+    PaymentsComponent,
     PaymentForm,
     PaymentMethod,
     PaymentStatus,

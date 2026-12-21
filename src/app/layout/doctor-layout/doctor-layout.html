@@ -1,0 +1,31 @@
+<div class="doctor-shell">
+  <aside class="doctor-sidebar">
+    <a class="doctor-brand" routerLink="/doctor"><span class="brand-mark">M</span><span>MediBook</span></a>
+    <div class="nav-label">KHÔNG GIAN BÁC SĨ</div>
+    <nav aria-label="Điều hướng bác sĩ">
+      <a routerLink="/doctor" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span>Tổng quan
+      </a>
+      <a routerLink="/doctor/appointments" routerLinkActive="active">
+        <span>▦</span>Lịch khám
+      </a>
+    </nav>
+    <div class="sidebar-bottom">
+      <button type="button" class="logout" (click)="logout()"><span>↪</span>Đăng xuất</button>
+    </div>
+  </aside>
+
+  <main class="doctor-main">
+    <header class="doctor-topbar">
+      <div>
+        <span class="eyebrow">MEDIBOOK DOCTOR</span>
+        <strong>Cổng thông tin bác sĩ</strong>
+      </div>
+      <div class="profile">
+        <span class="avatar">{{ (user?.name || 'B').charAt(0).toUpperCase() }}</span>
+        <span><b>{{ user?.name || 'Bác sĩ' }}</b><small>Bác sĩ</small></span>
+      </div>
+    </header>
+    <section class="doctor-content"><router-outlet /></section>
+  </main>
+</div>

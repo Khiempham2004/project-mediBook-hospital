@@ -31,10 +31,11 @@ export class AuthService {
   login(data: { email: string; password: string }) {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, data).pipe(
       tap((res) => {
+        const role = String(res.role || res.user.role).trim().toLowerCase();
         localStorage.setItem('accessToken', res.token);
         localStorage.setItem(
           'currentUser',
-          JSON.stringify({ ...res.user, role: res.role || res.user.role }),
+          JSON.stringify({ ...res.user, role }),
         );
       }),
     );
@@ -56,8 +57,8 @@ export class AuthService {
       case 'admin':
         return '/admin';
 
-      case 'doctors':
-        return '/doctors';
+      case 'doctor':
+        return '/doctor';
 
       case 'patient':
         return '/patient';

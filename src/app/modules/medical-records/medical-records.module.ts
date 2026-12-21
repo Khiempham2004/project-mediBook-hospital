@@ -11,7 +11,8 @@ import { NzInputModule } from 'ng-zorro-antd/input';
     RouterModule.forChild([{ path: '', component: MedicalRecordsComponent }]),
     NzSelectModule,
     NzDatePickerModule,
+    NzInputModule,
   ],
-  declarations: [],
+  declarations: [MedicalRecordsComponent],
 })
 export class MedicalRecordsModule {}
