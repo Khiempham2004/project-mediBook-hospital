@@ -16,12 +16,12 @@ const register = async (req, res) => {
         : "patient";
 
 
-    if (role !== "patient") {
-      return res.status(400).json({
-        success: false,
-        message: "Chỉ cho phép tự đăng ký tài khoản bệnh nhân.",
-      });
-    }
+    // if (role !== "patient") {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Chỉ cho phép tự đăng ký tài khoản bệnh nhân.",
+    //   });
+    // }
     if (name.length < 2 || name.length > 80) {
       return res
         .status(400)
