@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppointmentItem, AppointmentService, AppointmentStatus } from '../../../../cors/services/appointment.service';
+import { StaffService, StaffUser } from '../../../staff/staff.service';
 
 @Component({
   standalone: true,
@@ -12,11 +13,14 @@ import { AppointmentItem, AppointmentService, AppointmentStatus } from '../../..
 })
 export class AdminAppointmentsComponent implements OnInit {
   private api = inject(AppointmentService);
+  private staffApi = inject(StaffService);
   appointments: AppointmentItem[] = [];
   loading = false;
   busyId = '';
   error = '';
   message = '';
+  nurses: StaffUser[] = [];
+  nurseSelection: Record<string, string[]> = {};
   status = '';
   date = '';
   dateFilter: Date | null = null;
@@ -25,13 +29,20 @@ export class AdminAppointmentsComponent implements OnInit {
   readonly weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   readonly monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.staffApi.list().subscribe({ next: r => this.nurses = (r.data || []).filter(s => s.role === 'nurse' && s.isActive) }); }
   load(): void {
     this.loading = true;
     this.error = '';
     this.api.getAppointments(1, 100, '', this.status, this.date).subscribe({
-      next: (response) => { this.appointments = response.data || []; this.loading = false; },
+      next: (response) => { this.appointments = response.data || []; for (const item of this.appointments) this.nurseSelection[item._id] = (item.assignedNurses || []).map(n => n._id); this.loading = false; },
       error: (e) => { this.error = e?.error?.message || 'Không thể tải danh sách lịch hẹn.'; this.loading = false; },
+    });
+  }
+  assignNurses(item: AppointmentItem): void {
+    this.busyId = item._id; this.error = '';
+    this.api.assignNurses(item._id, this.nurseSelection[item._id] || []).subscribe({
+      next: () => { this.message = 'Đã cập nhật phân công điều dưỡng.'; this.busyId = ''; this.load(); },
+      error: e => { this.error = e?.error?.message || 'Không thể phân công điều dưỡng.'; this.busyId = ''; },
     });
   }
   get calendarTitle(): string {

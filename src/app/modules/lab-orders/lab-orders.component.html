@@ -1,0 +1,102 @@
+<main class="lab-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">MEDIBOOK HOSPITAL</p>
+      <h1>
+        {{
+        isPatient
+        ? 'Xét nghiệm của tôi'
+        : isDoctor
+        ? 'Xét nghiệm bệnh nhân'
+        : 'Quản lý xét nghiệm'
+        }}
+      </h1>
+      <p class="sub">Chỉ định, theo dõi trạng thái và tra cứu kết quả xét nghiệm.</p>
+    </div>
+    <button *ngIf="isDoctor" class="primary" type="button" (click)="startCreate()">
+      + Chỉ định xét nghiệm
+    </button>
+    <button class="secondary" type="button" (click)="load()" [disabled]="loading">↻ Tải lại</button>
+  </header>
+  <p *ngIf="error" class="notice error" role="alert">{{ error }}</p>
+  <p *ngIf="message" class="notice success" role="status">{{ message }}</p>
+  <section *ngIf="creating" class="editor card">
+    <h2>{{ editing ? 'Nhập / cập nhật kết quả' : 'Chỉ định xét nghiệm' }}</h2>
+    <ng-container *ngIf="!editing">
+      <label>Lịch khám
+        <select name="appointmentId" [(ngModel)]="form.appointmentId" required>
+          <option value="">Chọn lịch khám</option>
+          <option *ngFor="let a of appointments" [value]="a._id">
+            {{ a.date }} · {{ a.time }} · {{ a.patient.name }} · {{ a.status }}
+          </option>
+        </select></label>
+      <label>Mã hồ sơ y tế (nếu đã có)<input name="medicalRecordId" [(ngModel)]="form.medicalRecordId"
+          placeholder="ID hồ sơ khám" /></label>
+      <label>Loại xét nghiệm<input name="testType" [(ngModel)]="form.testType" placeholder="Ví dụ: Công thức máu"
+          maxlength="160" required /></label>
+      <label>Ghi chú yêu cầu<textarea name="requestNotes" [(ngModel)]="form.requestNotes" rows="3"
+          maxlength="3000"></textarea>
+      </label>
+    </ng-container>
+    <ng-container *ngIf="editing">
+      <p>
+        <strong>{{ editing.testType }}</strong> · {{ editing.patient.name }} ·
+        {{ editing.appointment.date }} {{ editing.appointment.time }}
+      </p>
+      <label>Kết quả<textarea name="result" [(ngModel)]="form.result" rows="5" maxlength="10000"></textarea>
+      </label>
+      <label>Ngày thực hiện<input type="date" name="performedAt" [(ngModel)]="form.performedAt" /></label>
+      <label>Link tài liệu kết quả<input type="url" name="attachmentUrl" [(ngModel)]="form.attachmentUrl"
+          maxlength="2000" placeholder="https://..." /></label>
+      <label>Trạng thái<select name="status" [(ngModel)]="form.status">
+          <option value="InProgress">Đang thực hiện</option>
+          <option value="Completed">Hoàn tất</option>
+        </select></label>
+    </ng-container>
+    <div class="actions">
+      <button class="secondary" type="button" (click)="close()">Đóng</button><button class="primary" type="button"
+        [disabled]="saving || (!editing && (!form.appointmentId || !form.testType.trim()))" (click)="save()">
+        {{ saving ? 'Đang lưu…' : editing ? 'Lưu kết quả' : 'Tạo chỉ định' }}
+      </button>
+    </div>
+  </section>
+  <!-- <p *ngIf="loading" class="empty card">Đang tải xét nghiệm…</p> -->
+  <p *ngIf="!loading && !orders.length" class="empty card">Chưa có chỉ định xét nghiệm.</p>
+  <section class="order-list">
+    <article class="card order" *ngFor="let order of orders">
+      <div class="order-head">
+        <div>
+          <span class="pill" [attr.data-status]="order.status">{{ label(order.status) }}</span>
+          <h2>{{ order.testType }}</h2>
+          <p>
+            {{ order.patient.name }} · {{ order.appointment?.date }} {{ order.appointment?.time }}
+          </p>
+        </div>
+        <button *ngIf="isDoctor && order.status !== 'Cancelled'" class="secondary" type="button"
+          (click)="startResult(order)">
+          {{ order.result ? 'Cập nhật kết quả' : 'Nhập kết quả' }}
+        </button>
+      </div>
+      <p *ngIf="order.requestNotes" class="body">
+        <strong>Ghi chú chỉ định:</strong> {{ order.requestNotes }}
+      </p>
+      <p *ngIf="order.result" class="body"><strong>Kết quả:</strong> {{ order.result }}</p>
+      <p class="meta">
+        <span *ngIf="order.performedAt">Ngày thực hiện: {{ order.performedAt | date: 'dd/MM/yyyy' }} · </span>Người chỉ
+        định: {{ order.orderedBy?.name || order.doctor.name
+        }}<span *ngIf="order.resultEnteredBy">
+          · Người nhập kết quả: {{ order.resultEnteredBy.name }}</span>
+      </p>
+      <a *ngIf="order.attachmentUrl" class="attachment" [href]="order.attachmentUrl" target="_blank" rel="noopener">Mở
+        tài liệu kết quả ↗</a>
+      <p *ngIf="order.medicalRecord" class="meta">
+        Hồ sơ: {{ order.medicalRecord.recordCode
+        }}<span *ngIf="order.medicalRecord.diagnosis"> · {{ order.medicalRecord.diagnosis }}</span>
+      </p>
+      <label *ngIf="isAdmin" class="status-control">Trạng thái<select [ngModel]="order.status"
+          (ngModelChange)="changeStatus(order, $event)" [name]="'status-' + order._id">
+          <option *ngFor="let status of statuses" [ngValue]="status">{{ label(status) }}</option>
+        </select></label>
+    </article>
+  </section>
+</main>

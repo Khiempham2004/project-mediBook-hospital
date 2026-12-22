@@ -1,0 +1,19 @@
+:host { display:block; color:#19314b; background:#f5f8fc; min-height:100%; }
+.lab-page { max-width:1180px; margin:auto; padding:34px 26px; }
+.page-head,.order-head,.actions { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.page-head { margin-bottom:24px; }
+.eyebrow { margin:0 0 6px; color:#168f91; font-size:11px; font-weight:700; letter-spacing:1.5px; }
+h1 { margin:0; font-size:30px; } h2 { margin:8px 0 4px; font-size:19px; }
+.sub,.order p { color:#718399; margin:6px 0; }
+.card { padding:20px; margin-bottom:15px; border:1px solid #e4ebf2; border-radius:14px; background:#fff; }
+button { padding:10px 15px; border:0; border-radius:8px; font-weight:600; cursor:pointer; }
+.primary { background:#078f8a; color:#fff; } .secondary { background:#eaf3f8; color:#236b92; }
+.primary:disabled { opacity:.55; cursor:default; }
+.editor { display:grid; gap:13px; margin-bottom:22px; }.editor h2 { margin:0 0 5px; }
+.editor label,.status-control { display:flex; flex-direction:column; gap:6px; color:#586b80; font-size:13px; }
+input,textarea,select { width:100%; box-sizing:border-box; padding:10px; border:1px solid #dce5ed; border-radius:7px; color:#19314b; background:white; font:inherit; }
+.actions { justify-content:flex-end; margin-top:5px; }.empty { padding:34px; color:#75869a; text-align:center; }
+.pill { display:inline-block; padding:4px 9px; border-radius:20px; color:#2377a5; background:#eaf5fb; font-size:11px; font-weight:700; }.pill[data-status="Completed"] { color:#14764b; background:#e7f7ef; }.pill[data-status="Cancelled"] { color:#a8464d; background:#fff0f0; }
+.body { white-space:pre-wrap; color:#435b70!important; }.meta { font-size:12px; }.attachment { display:inline-block; margin:5px 0 10px; color:#137b9e; }.notice { padding:11px 14px; border-radius:8px; }.error { color:#a83943; background:#fff0f0; }.success { color:#176d48; background:#eaf8f0; }
+.status-control { max-width:260px; margin-top:13px; }
+@media(max-width:650px) { .page-head,.order-head { align-items:stretch; flex-direction:column; } .page-head button { align-self:flex-start; } }

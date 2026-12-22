@@ -5,12 +5,12 @@ import { tap } from 'rxjs';
 interface AuthResponse {
   success: boolean;
   token: string;
-  role: 'patient' | 'doctor' | 'admin';
+  role: 'patient' | 'doctor' | 'admin' | 'receptionist' | 'nurse';
   user: {
     _id: string;
     name: string;
     email: string;
-    role: 'patient' | 'doctor' | 'admin';
+    role: 'patient' | 'doctor' | 'admin' | 'receptionist' | 'nurse';
   };
 }
 @Injectable({
@@ -62,6 +62,10 @@ export class AuthService {
 
       case 'patient':
         return '/patient';
+      case 'receptionist':
+        return '/receptionist';
+      case 'nurse':
+        return '/nurse';
 
       default:
         return '/login';

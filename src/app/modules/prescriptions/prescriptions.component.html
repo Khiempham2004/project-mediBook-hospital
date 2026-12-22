@@ -11,7 +11,9 @@
   <p *ngIf="error" class="notice error">{{ error }}</p>
   <p *ngIf="message" class="notice success">{{ message }}</p>
 
-  <section *ngIf="canPrescribe && creating" class="editor card">
+  <section 
+  /* *ngIf="canPrescribe && creating"  */
+  class="editor card">
     <h2>{{ editingId ? 'Cập nhật đơn thuốc' : 'Đơn thuốc mới' }}</h2>
     <label>Mã hồ sơ y tế<input [(ngModel)]="recordId" placeholder="ID hồ sơ đã ký" /></label>
     <div class="medicine" *ngFor="let item of items; let i = index">
@@ -51,8 +53,8 @@
     </div>
   </section>
 
-  <div *ngIf="loading" class="empty">Đang tải đơn thuốc…</div>
-  <div *ngIf="!loading && !prescriptions.length" class="empty card">Chưa có đơn thuốc.</div>
+  <!-- <div *ngIf="loading" class="empty">Đang tải đơn thuốc…</div> -->
+  <!-- <div *ngIf="!loading && !prescriptions.length" class="empty card">Chưa có đơn thuốc.</div> -->
   <section class="list">
     <article class="card prescription" *ngFor="let p of prescriptions">
       <div class="rx-head">

@@ -1,0 +1,17 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AppointmentItem, AppointmentService } from '../../cors/services/appointment.service';
+
+@Component({ selector: 'app-receptionist-dashboard', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './receptionist-dashboard.component.html', styleUrl: './staff-dashboard.css' })
+export class ReceptionistDashboardComponent implements OnInit {
+  private api = inject(AppointmentService);
+  appointments: AppointmentItem[] = [];
+  loading = false; saving = false; error = ''; message = ''; showBooking = false;
+  form = { patientId: '', doctorId: '', date: '', time: '', reason: '' };
+  ngOnInit() { this.load(); }
+  load() { this.loading = true; this.api.getAppointments(1, 100).subscribe({ next: r => { this.appointments = r.data || []; this.loading = false; }, error: e => { this.error = e?.error?.message || 'Không thể tải lịch hẹn.'; this.loading = false; } }); }
+  checkIn(item: AppointmentItem) { this.saving = true; this.error = ''; this.api.updateStatus(item._id, 'checked_in').subscribe({ next: () => { this.message = `Đã tiếp nhận ${item.patient.name}.`; this.saving = false; this.load(); }, error: e => { this.error = e?.error?.message || 'Không thể tiếp nhận bệnh nhân.'; this.saving = false; } }); }
+  book() { this.saving = true; this.error = ''; this.api.createFrontDeskAppointment(this.form).subscribe({ next: () => { this.message = 'Đã tạo lịch khám tại quầy.'; this.showBooking = false; this.form = { patientId: '', doctorId: '', date: '', time: '', reason: '' }; this.saving = false; this.load(); }, error: e => { this.error = e?.error?.message || 'Không thể đặt lịch tại quầy.'; this.saving = false; } }); }
+  label(s: string) { return ({ pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', checked_in: 'Đã tiếp nhận', completed: 'Hoàn tất', cancelled: 'Đã hủy', no_show: 'Vắng mặt' } as Record<string, string>)[s] || s; }
+}

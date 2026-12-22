@@ -18,6 +18,7 @@ export class DashboardHome {
         return [
           { title: 'Quản lý lịch khám', description: 'Theo dõi và xử lý các lịch hẹn', url: '/admin/appointments' },
           { title: 'Quản lý bác sĩ', description: 'Tra cứu đội ngũ chuyên môn', url: '/admin/doctors' },
+          { title: 'Lễ tân và điều dưỡng', description: 'Tạo tài khoản nhân sự và chuẩn bị phân công', url: '/admin/staff' },
           { title: 'Hồ sơ y tế', description: 'Tra cứu hồ sơ khám chữa bệnh', url: '/admin/medical-records' },
           { title: 'Thanh toán', description: 'Theo dõi các giao dịch', url: '/admin/payments' },
         ];
@@ -25,6 +26,10 @@ export class DashboardHome {
         return [
           { title: 'Lịch khám của tôi', description: 'Xem lịch hẹn bệnh nhân đã đặt', url: '/doctor/appointments' },
         ];
+      case 'receptionist':
+        return [{ title: 'Lịch hẹn và tiếp nhận', description: 'Xác nhận bệnh nhân đã đến và hỗ trợ đặt lịch tại quầy', url: '/receptionist' }];
+      case 'nurse':
+        return [{ title: 'Bệnh nhân được phân công', description: 'Ghi nhận sinh hiệu và thông tin chăm sóc', url: '/nurse' }];
       default:
         return [
           { title: 'Đặt lịch khám', description: 'Chọn bác sĩ và thời gian phù hợp', url: '/patient/appointments' },

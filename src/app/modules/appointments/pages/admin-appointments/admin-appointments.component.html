@@ -65,6 +65,12 @@
       </div>
       <span [class]="'status ' + item.status">{{ statusLabel(item.status) }}</span>
       <div class="actions">
+        <label *ngIf="nurses.length" class="nurse-assignment">Điều dưỡng hỗ trợ
+          <select multiple [name]="'nurses-' + item._id" [(ngModel)]="nurseSelection[item._id]" aria-label="Điều dưỡng được phân công">
+            <option *ngFor="let nurse of nurses" [ngValue]="nurse._id">{{ nurse.name }}</option>
+          </select>
+          <button type="button" class="secondary" [disabled]="!!busyId" (click)="assignNurses(item)">Lưu phân công</button>
+        </label>
         @if (item.status === 'pending') {
         <button class="primary" type="button" [disabled]="!!busyId" (click)="update(item, 'confirmed')">
           {{ busyId === item._id ? 'Đang lưu…' : 'Xác nhận lịch' }}

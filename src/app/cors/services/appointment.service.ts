@@ -22,6 +22,7 @@ export interface AppointmentItem {
   reason: string;
   status: AppointmentStatus;
   createdAt: string;
+  assignedNurses?: Array<{ _id: string; name: string }>;
 }
 
 interface ApiResponse<T> {
@@ -94,6 +95,11 @@ export class AppointmentService {
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
+  createFrontDeskAppointment(data: { patientId: string; doctorId: string; date: string; time: string; reason: string }) {
+    return this.http.post<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments/front-desk`, data, this.authOptions())
+      .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
   cancelAppointment(id: string): Observable<ApiResponse<AppointmentItem>> {
     return this.http
       .patch<ApiResponse<AppointmentItem>>(
@@ -111,6 +117,11 @@ export class AppointmentService {
         { status },
         this.authOptions(),
       )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  assignNurses(id: string, nurseIds: string[]) {
+    return this.http.patch<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments/${id}/nurses`, { nurseIds }, this.authOptions())
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 

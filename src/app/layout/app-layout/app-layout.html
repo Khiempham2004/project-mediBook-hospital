@@ -12,6 +12,8 @@
         <a routerLink="/admin/doctors" routerLinkActive="active"><span>✚</span>Quản lý bác sĩ</a>
         <a routerLink="/admin/medical-records" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>▤</span>Hồ sơ y tế</a>
         <a routerLink="/admin/prescriptions" routerLinkActive="active"><span>℞</span>Đơn thuốc</a>
+        <a routerLink="/admin/lab-orders" routerLinkActive="active"><span>⚕</span>Xét nghiệm</a>
+        <a routerLink="/admin/staff" routerLinkActive="active"><span>♙</span>Nhân sự lễ tân/điều dưỡng</a>
         <a routerLink="/admin/payments" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>₫</span>Quản lý thanh toán</a>
       </nav>
     } @else if (user?.role === 'doctor') {
@@ -21,8 +23,15 @@
         <a routerLink="/doctor/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
         <a routerLink="/doctor/medical-records" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>▤</span>Hồ sơ y tế</a>
         <a routerLink="/doctor/prescriptions" routerLinkActive="active"><span>℞</span>Đơn thuốc</a>
+        <a routerLink="/doctor/lab-orders" routerLinkActive="active"><span>⚕</span>Xét nghiệm</a>
         <a routerLink="/doctor/payments" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>₫</span>Thanh toán</a>
       </nav>
+    } @else if (user?.role === 'receptionist') {
+      <div class="nav-label">TIẾP NHẬN BỆNH NHÂN</div>
+      <nav aria-label="Reception navigation"><a routerLink="/receptionist" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>▦</span>Lịch hẹn và tiếp nhận</a></nav>
+    } @else if (user?.role === 'nurse') {
+      <div class="nav-label">KHÔNG GIAN ĐIỀU DƯỠNG</div>
+      <nav aria-label="Nurse navigation"><a routerLink="/nurse" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>✚</span>Bệnh nhân được phân công</a></nav>
     } @else {
       <div class="nav-label">KHÔNG GIAN BỆNH NHÂN</div>
       <nav aria-label="Patient navigation">
@@ -30,6 +39,7 @@
         <a routerLink="/patient/appointments" routerLinkActive="active"><span>▦</span>Lịch khám</a>
         <a routerLink="/patient/medical-records" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>▤</span>Hồ sơ y tế</a>
         <a routerLink="/patient/prescriptions" routerLinkActive="active"><span>℞</span>Đơn thuốc</a>
+        <a routerLink="/patient/lab-orders" routerLinkActive="active"><span>⚕</span>Xét nghiệm</a>
         <a routerLink="/patient/payments" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>₫</span>Thanh toán</a>
       </nav>
     }
@@ -50,6 +60,12 @@
         } @else if (user?.role === 'doctor') {
           <span class="eyebrow">MEDIBOOK DOCTOR</span>
           <strong>Không gian bác sĩ</strong>
+        } @else if (user?.role === 'receptionist') {
+          <span class="eyebrow">MEDIBOOK RECEPTION</span>
+          <strong>Bàn tiếp nhận</strong>
+        } @else if (user?.role === 'nurse') {
+          <span class="eyebrow">MEDIBOOK NURSING</span>
+          <strong>Không gian điều dưỡng</strong>
         } @else {
           <span class="eyebrow">MEDIBOOK PATIENT</span>
           <strong>Không gian bệnh nhân</strong>
@@ -62,7 +78,7 @@
         </span>
         <span>
           <b>{{ user?.name || 'Admin' }}</b>
-          <small>{{ user?.role === 'admin' ? 'Administrator' : user?.role === 'doctor' ? 'Bác sĩ' : 'Bệnh nhân' }}</small>
+          <small>{{ user?.role === 'admin' ? 'Administrator' : user?.role === 'doctor' ? 'Bác sĩ' : user?.role === 'receptionist' ? 'Lễ tân' : user?.role === 'nurse' ? 'Điều dưỡng' : 'Bệnh nhân' }}</small>
         </span>
       </div>
     </header>
