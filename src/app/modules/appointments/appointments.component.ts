@@ -223,6 +223,7 @@ export class AppointmentsComponent implements OnInit {
       checked_in: 'Bệnh nhân đã đến',
       cancelled: 'Đã hủy',
       completed: 'Hoàn tất',
+      no_show: 'Vắng mặt',
     })[status];
   }
 

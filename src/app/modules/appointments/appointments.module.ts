@@ -17,6 +17,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { Booking } from './pages/booking/booking';
 import { BookingSuccess } from './pages/booking-success/booking-success';
 import { MyAppointments } from './pages/my-appointments/my-appointments';
+import { DoctorVisitsComponent } from './pages/doctor-visits/doctor-visits.component';
 
 @NgModule({
   imports: [

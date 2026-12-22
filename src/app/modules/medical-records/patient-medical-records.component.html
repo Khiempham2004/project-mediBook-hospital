@@ -1,32 +1,201 @@
 <section class="patient-records">
-  <header class="page-heading"><div><span class="eyebrow">MEDIBOOK · HỒ SƠ CỦA BẠN</span><h1>Hồ sơ y tế của tôi</h1><p>Xem thông tin cá nhân, lịch sử khám, đơn thuốc và kết quả xét nghiệm.</p></div><button class="secondary-button" type="button" (click)="load()">Tải lại</button></header>
-  @if (error) { <div class="message error" role="alert">{{ error }}</div> }
-  @if (message) { <div class="message success" role="status">{{ message }}</div> }
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">MEDIBOOK · HỒ SƠ CỦA BẠN</span>
+      <h1>Hồ sơ y tế của tôi</h1>
+      <p>Xem thông tin cá nhân, lịch sử khám, đơn thuốc và kết quả xét nghiệm.</p>
+    </div>
+    <button class="secondary-button" type="button" (click)="load()">Tải lại</button>
+  </header>
+  @if (error) {
+  <div class="message error" role="alert">{{ error }}</div>
+  }
+  @if (message) {
+  <div class="message success" role="status">{{ message }}</div>
+  }
   @if (profile) {
   <section class="content-card profile-card">
-    <div class="section-heading"><div><h2>Thông tin cá nhân</h2><p>Email tài khoản không thể chỉnh sửa tại đây.</p></div><button type="button" class="secondary-button" (click)="editing = !editing">{{ editing ? 'Hủy chỉnh sửa' : 'Cập nhật thông tin' }}</button></div>
+    <div class="section-heading">
+      <div>
+        <h2>Thông tin cá nhân</h2>
+        <p>Email tài khoản không thể chỉnh sửa tại đây.</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="editing = !editing">
+        {{ editing ? 'Hủy chỉnh sửa' : 'Cập nhật thông tin' }}
+      </button>
+    </div>
     <div class="profile-grid">
       <label>Họ tên<input [disabled]="!editing" [(ngModel)]="profile.name" /></label>
       <label>Ngày sinh<input type="date" [disabled]="!editing" [(ngModel)]="profile.dateOfBirth" /></label>
-      <label>Giới tính<select [disabled]="!editing" [(ngModel)]="profile.gender"><option value="">Chưa cập nhật</option><option value="male">Nam</option><option value="female">Nữ</option><option value="other">Khác</option></select></label>
+      <label>Giới tính<select [disabled]="!editing" [(ngModel)]="profile.gender">
+          <option value="">Chưa cập nhật</option>
+          <option value="male">Nam</option>
+          <option value="female">Nữ</option>
+          <option value="other">Khác</option>
+        </select></label>
       <label>Số điện thoại<input [disabled]="!editing" [(ngModel)]="profile.phone" /></label>
       <label>Email<input disabled [value]="profile.email" /></label>
       <label>Địa chỉ<input [disabled]="!editing" [(ngModel)]="profile.address" /></label>
     </div>
-    @if (editing) { <button class="primary-button save-button" type="button" [disabled]="saving" (click)="saveProfile()">{{ saving ? 'Đang lưu…' : 'Lưu thông tin' }}</button> }
+    @if (editing) {
+    <button class="primary-button save-button" type="button" [disabled]="saving" (click)="saveProfile()">
+      {{ saving ? 'Đang lưu…' : 'Lưu thông tin' }}
+    </button>
+    }
   </section>
   }
   <section class="content-card">
-    <div class="section-heading"><div><h2>Lịch sử chăm sóc sức khỏe</h2><p>Chi tiết chuyên môn chỉ được bác sĩ cập nhật.</p></div></div>
-    <nav class="record-tabs"><button type="button" [class.active]="section === 'visits'" (click)="section = 'visits'">Lịch sử khám</button><button type="button" [class.active]="section === 'prescriptions'" (click)="section = 'prescriptions'">Đơn thuốc</button><button type="button" [class.active]="section === 'labs'" (click)="section = 'labs'">Xét nghiệm & tài liệu</button></nav>
+    <div class="section-heading">
+      <div>
+        <h2>Lịch sử chăm sóc sức khỏe</h2>
+        <p>Chi tiết chuyên môn chỉ được bác sĩ cập nhật.</p>
+      </div>
+    </div>
+    <nav class="record-tabs">
+      <button type="button" [class.active]="section === 'visits'" (click)="section = 'visits'">
+        Lịch sử khám</button><button type="button" [class.active]="section === 'prescriptions'"
+        (click)="section = 'prescriptions'">
+        Đơn thuốc</button><button type="button" [class.active]="section === 'labs'" (click)="section = 'labs'">
+        Xét nghiệm & tài liệu
+      </button>
+    </nav>
     @if (section === 'visits') {
-    <div class="table-wrap"><table><thead><tr><th>MÃ LỊCH KHÁM</th><th>NGÀY KHÁM</th><th>BÁC SĨ</th><th>CHUYÊN KHOA</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody>
-      @for (visit of visits; track visit._id) { <tr><td>{{ visit.medicalRecord?.recordCode || visit._id }}</td><td>{{ formatDate(visit.date) }} · {{ visit.time }}</td><td>{{ visit.doctor?.name || '—' }}</td><td>{{ visit.specialty || visit.doctor?.specialty || '—' }}</td><td>{{ statusLabel(visit.status) }}</td><td><button class="text-button" type="button" [disabled]="!visit.medicalRecord?._id" (click)="openRecord(visit)">Chi tiết hồ sơ</button></td></tr> }
-      @empty { <tr><td colspan="6">{{ loading ? 'Đang tải lịch sử khám…' : 'Chưa có lịch sử khám.' }}</td></tr> }
-    </tbody></table></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>MÃ LỊCH KHÁM</th>
+            <th>NGÀY KHÁM</th>
+            <th>BÁC SĨ</th>
+            <th>CHUYÊN KHOA</th>
+            <th>TRẠNG THÁI</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (visit of visits; track visit._id) {
+          <tr>
+            <td>{{ visit.medicalRecord?.recordCode || visit._id }}</td>
+            <td>{{ formatDate(visit.date) }} · {{ visit.time }}</td>
+            <td>{{ visit.doctor?.name || '—' }}</td>
+            <td>{{ visit.specialty || visit.doctor?.specialty || '—' }}</td>
+            <td>{{ statusLabel(visit.status) }}</td>
+            <td>
+              <button class="text-button" type="button" [disabled]="!visit.medicalRecord?._id"
+                (click)="openRecord(visit)">
+                Chi tiết hồ sơ
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="6">
+              {{ loading ? 'Đang tải lịch sử khám…' : 'Chưa có lịch sử khám.' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     }
-    @if (section === 'prescriptions') { @for (record of prescriptions; track record._id) { <article class="result-card"><h3>{{ record.recordCode }} · {{ formatDate(record.visitDate) }}</h3><p>Bác sĩ {{ record.doctor?.name }}</p><ul>@for (item of record.prescriptions; track $index) { <li><strong>{{ item.name }}</strong> · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<small>{{ item.instructions }}</small></li> }</ul></article> } @empty { <p class="empty">Chưa có đơn thuốc.</p> } }
-    @if (section === 'labs') { @for (record of labResults; track record._id) { <article class="result-card"><h3>{{ record.recordCode }} · {{ formatDate(record.visitDate) }}</h3><p>Bác sĩ {{ record.doctor?.name }}</p>@for (lab of record.labResults; track $index) { <div class="lab-row"><strong>{{ lab.name }}</strong><span>{{ lab.result }}</span>@if (lab.date) { <small>{{ formatDate(lab.date) }}</small> }@if (lab.attachmentUrl) { <a [href]="lab.attachmentUrl" target="_blank" rel="noopener">Mở tài liệu đính kèm</a> }</div> }</article> } @empty { <p class="empty">Chưa có kết quả xét nghiệm.</p> } }
+    @if (section === 'prescriptions') {
+    @if (prescriptionDetails.length) {
+    @for (rx of prescriptionDetails; track rx._id) {
+    <article class="result-card">
+      <h3>{{ rx.medicalRecord?.recordCode }} · {{ formatDate(rx.medicalRecord?.visitDate) }}</h3>
+      <p>Bác sĩ {{ rx.doctor?.name }} · {{ rx.medicalRecord?.diagnosis }}</p>
+      <button type="button" class="text-button" (click)="togglePrescription(rx._id)">{{ expandedPrescription === rx._id ? 'Ẩn chi tiết' : 'Xem đơn thuốc' }}</button>
+      @if (expandedPrescription === rx._id) {
+      <ul>@for (item of rx.items; track item._id || $index) {<li><strong>{{ item.name }}</strong> · {{ item.strength }} · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<small>{{ item.instructions }}</small></li>}</ul>
+      @if (rx.patientNotes) {<p><strong>Ghi chú:</strong> {{ rx.patientNotes }}</p>}
+      }
+    </article>
+    }
+    } @else {
+    @for (record of prescriptions; track record._id) {
+    <article class="result-card">
+      <h3>{{ record.recordCode }} · {{ formatDate(record.visitDate) }}</h3>
+      <p>Bác sĩ {{ record.doctor?.name }}</p>
+      <ul>
+        @for (item of record.prescriptions; track $index) {
+        <li>
+          <strong>{{ item.name }}</strong> · {{ item.dosage }} · {{ item.frequency }} ·
+          {{ item.duration }}<small>{{ item.instructions }}</small>
+        </li>
+        }
+      </ul>
+    </article>
+    } @empty {
+    <p class="empty">Chưa có đơn thuốc.</p>
+    }
+    }
+    }
+    @if (section === 'labs') {
+    @for (record of labResults; track record._id) {
+    <article class="result-card">
+      <h3>{{ record.recordCode }} · {{ formatDate(record.visitDate) }}</h3>
+      <p>Bác sĩ {{ record.doctor?.name }}</p>
+      @for (lab of record.labResults; track $index) {
+      <div class="lab-row">
+        <strong>{{ lab.name }}</strong><span>{{ lab.result }}</span>
+        @if (lab.date) {
+        <small>{{ formatDate(lab.date) }}</small>
+        }
+        @if (lab.attachmentUrl) {
+        <a [href]="lab.attachmentUrl" target="_blank" rel="noopener">Mở tài liệu đính kèm</a>
+        }
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="empty">Chưa có kết quả xét nghiệm.</p>
+    }
+    }
   </section>
 </section>
-@if (selectedRecord) { <div class="modal-backdrop" (click)="selectedRecord = null"><section class="detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">CHI TIẾT HỒ SƠ</span><h2>{{ selectedRecord.recordCode }}</h2></div><button type="button" (click)="selectedRecord = null">×</button></header><div class="detail-grid"><p><strong>Ngày khám</strong>{{ formatDate(selectedRecord.visitDate) }}</p><p><strong>Bác sĩ</strong>{{ selectedRecord.doctor?.name }} · {{ selectedRecord.doctor?.specialty }}</p><p><strong>Lý do khám</strong>{{ selectedRecord.appointment?.reason || '—' }}</p><p><strong>Triệu chứng</strong>{{ selectedRecord.symptoms || '—' }}</p><p><strong>Kết quả khám</strong>{{ selectedRecord.conclusion || '—' }}</p><p><strong>Chẩn đoán</strong>{{ selectedRecord.diagnosis || '—' }}</p><p><strong>Hướng dẫn điều trị</strong>{{ selectedRecord.treatmentPlan || '—' }}</p><p><strong>Ngày tái khám</strong>{{ formatDate(selectedRecord.followUpDate) }}</p></div><h3>Đơn thuốc</h3>@for (item of selectedRecord.prescriptions; track $index) { <p>{{ item.name }} · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<br>{{ item.instructions }}</p> }<h3>Kết quả xét nghiệm</h3>@for (lab of selectedRecord.labResults; track $index) { <p><strong>{{ lab.name }}:</strong> {{ lab.result }} @if (lab.attachmentUrl) { · <a [href]="lab.attachmentUrl" target="_blank" rel="noopener">Tài liệu đính kèm</a> }</p> }<footer><button class="secondary-button" type="button" (click)="selectedRecord = null">Đóng</button></footer></section></div> }
+@if (selectedRecord) {
+<div class="modal-backdrop" (click)="selectedRecord = null">
+  <section class="detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header>
+      <div>
+        <span class="eyebrow">CHI TIẾT HỒ SƠ</span>
+        <h2>{{ selectedRecord.recordCode }}</h2>
+      </div>
+      <button type="button" (click)="selectedRecord = null">×</button>
+    </header>
+    <div class="detail-grid">
+      <p><strong>Ngày khám</strong>{{ formatDate(selectedRecord.visitDate) }}</p>
+      <p>
+        <strong>Bác sĩ</strong>{{ selectedRecord.doctor?.name }} ·
+        {{ selectedRecord.doctor?.specialty }}
+      </p>
+      <p><strong>Lý do khám</strong>{{ selectedRecord.appointment?.reason || '—' }}</p>
+      <p><strong>Triệu chứng</strong>{{ selectedRecord.symptoms || '—' }}</p>
+      <p><strong>Kết quả khám</strong>{{ selectedRecord.conclusion || '—' }}</p>
+      <p><strong>Chẩn đoán</strong>{{ selectedRecord.diagnosis || '—' }}</p>
+      <p><strong>Hướng dẫn điều trị</strong>{{ selectedRecord.treatmentPlan || '—' }}</p>
+      <p><strong>Ngày tái khám</strong>{{ formatDate(selectedRecord.followUpDate) }}</p>
+    </div>
+    <h3>Đơn thuốc</h3>
+    @for (item of selectedRecord.prescriptions; track $index) {
+    <p>
+      {{ item.name }} · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<br />{{
+      item.instructions
+      }}
+    </p>
+    }
+    <h3>Kết quả xét nghiệm</h3>
+    @for (lab of selectedRecord.labResults; track $index) {
+    <p>
+      <strong>{{ lab.name }}:</strong> {{ lab.result }}
+      @if (lab.attachmentUrl) {
+      · <a [href]="lab.attachmentUrl" target="_blank" rel="noopener">Tài liệu đính kèm</a>
+      }
+    </p>
+    }
+    <footer>
+      <button class="secondary-button" type="button" (click)="selectedRecord = null">Đóng</button>
+    </footer>
+  </section>
+</div>
+}

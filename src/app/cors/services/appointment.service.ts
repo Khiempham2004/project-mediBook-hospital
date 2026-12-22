@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 
-export type AppointmentStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed';
+export type AppointmentStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'no_show';
 
 export interface DoctorOption {
   id: string;
@@ -14,7 +14,7 @@ export interface DoctorOption {
 
 export interface AppointmentItem {
   _id: string;
-  patient: { _id: string; name: string; email: string };
+  patient: { _id: string; name: string; email: string; phone?: string };
   doctor: { _id: string; name: string; specialty?: string };
   date: string;
   time: string;
@@ -45,38 +45,91 @@ export class AppointmentService {
   }
 
   getDoctors(): Observable<ApiResponse<DoctorOption[]>> {
-    return this.http.get<ApiResponse<DoctorOption[]>>(`${this.apiUrl}/doctors`)
+    return this.http
+      .get<ApiResponse<DoctorOption[]>>(`${this.apiUrl}/doctors`)
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  getAvailability(doctorId: string, date: string): Observable<ApiResponse<{ time: string; available: boolean }[]>> {
-    return this.http.get<ApiResponse<{ time: string; available: boolean }[]>>(
-      `${this.apiUrl}/appointments/availability`,
-      { params: { doctorId, date } },
-    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  getAvailability(
+    doctorId: string,
+    date: string,
+  ): Observable<ApiResponse<{ time: string; available: boolean }[]>> {
+    return this.http
+      .get<ApiResponse<{ time: string; available: boolean }[]>>(
+        `${this.apiUrl}/appointments/availability`,
+        { params: { doctorId, date } },
+      )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  getAppointments(page = 1, limit = 10, search = '', status = '', date = ''): Observable<ApiResponse<AppointmentItem[]>> {
-    return this.http.get<ApiResponse<AppointmentItem[]>>(
-      `${this.apiUrl}/appointments`, { ...this.authOptions(), params: { page, limit, ...(search.trim() ? { search: search.trim() } : {}), ...(status ? { status } : {}), ...(date ? { date } : {}) } },
-    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  getAppointments(
+    page = 1,
+    limit = 10,
+    search = '',
+    status = '',
+    date = '',
+  ): Observable<ApiResponse<AppointmentItem[]>> {
+    return this.http
+      .get<ApiResponse<AppointmentItem[]>>(`${this.apiUrl}/appointments`, {
+        ...this.authOptions(),
+        params: {
+          page,
+          limit,
+          ...(search.trim() ? { search: search.trim() } : {}),
+          ...(status ? { status } : {}),
+          ...(date ? { date } : {}),
+        },
+      })
+      .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  createAppointment(data: { doctorId: string; date: string; time: string; reason: string }): Observable<ApiResponse<AppointmentItem>> {
-    return this.http.post<ApiResponse<AppointmentItem>>(
-      `${this.apiUrl}/appointments`, data, this.authOptions(),
-    ).pipe(timeout({ first: this.requestTimeoutMs }));
+  createAppointment(data: {
+    doctorId: string;
+    date: string;
+    time: string;
+    reason: string;
+  }): Observable<ApiResponse<AppointmentItem>> {
+    return this.http
+      .post<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments`, data, this.authOptions())
+      .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
   cancelAppointment(id: string): Observable<ApiResponse<AppointmentItem>> {
-    return this.http.patch<ApiResponse<AppointmentItem>>(
-      `${this.apiUrl}/appointments/${id}/cancel`, {}, this.authOptions(),
-    ).pipe(timeout({ first: this.requestTimeoutMs }));
+    return this.http
+      .patch<ApiResponse<AppointmentItem>>(
+        `${this.apiUrl}/appointments/${id}/cancel`,
+        {},
+        this.authOptions(),
+      )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
   updateStatus(id: string, status: AppointmentStatus): Observable<ApiResponse<AppointmentItem>> {
-    return this.http.patch<ApiResponse<AppointmentItem>>(
-      `${this.apiUrl}/appointments/${id}/status`, { status }, this.authOptions(),
-    ).pipe(timeout({ first: this.requestTimeoutMs }));
+    return this.http
+      .patch<ApiResponse<AppointmentItem>>(
+        `${this.apiUrl}/appointments/${id}/status`,
+        { status },
+        this.authOptions(),
+      )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  completeVisit(id: string, data: Record<string, unknown>) {
+    return this.http
+      .post<ApiResponse<any>>(
+        `${this.apiUrl}/medical-records/doctor/appointments/${id}/complete`,
+        data,
+        this.authOptions(),
+      )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  getPatientHistory(patientId: string) {
+    return this.http
+      .get<ApiResponse<any[]>>(
+        `${this.apiUrl}/medical-records/doctor/patients/${encodeURIComponent(patientId)}/history`,
+        this.authOptions(),
+      )
+      .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 }

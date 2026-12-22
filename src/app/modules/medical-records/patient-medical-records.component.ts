@@ -2,6 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MedicalRecordService } from '../../cors/services/medical-record.service';
+import { PrescriptionService } from '../../cors/services/prescription.service';
+import { Prescription } from '../../models/prescription.model';
 
 @Component({
   selector: 'app-patient-medical-records',
@@ -12,9 +14,12 @@ import { MedicalRecordService } from '../../cors/services/medical-record.service
 })
 export class PatientMedicalRecordsComponent implements OnInit {
   private readonly api = inject(MedicalRecordService);
+  private readonly prescriptionApi = inject(PrescriptionService);
   profile: any = null;
   visits: any[] = [];
   prescriptions: any[] = [];
+  prescriptionDetails: Prescription[] = [];
+  expandedPrescription = '';
   labResults: any[] = [];
   selectedRecord: any = null;
   section: 'visits' | 'prescriptions' | 'labs' = 'visits';
@@ -32,7 +37,7 @@ export class PatientMedicalRecordsComponent implements OnInit {
     this.loading = true;
     this.api.getPatientProfile().subscribe({ next: r => { this.profile = r.data; this.loading = false; }, error: e => { this.error = e?.error?.message || 'Không thể tải hồ sơ bệnh nhân.'; this.loading = false; } });
     this.api.getPatientVisits().subscribe({ next: r => this.visits = r.data || [], error: () => this.error = 'Không thể tải lịch sử khám.' });
-    this.api.getPatientPrescriptions().subscribe({ next: r => this.prescriptions = r.data || [] });
+    this.prescriptionApi.list().subscribe({ next: r => this.prescriptionDetails = r.data || [], error: () => this.api.getPatientPrescriptions().subscribe({ next: r => this.prescriptions = r.data || [] }) });
     this.api.getPatientLabResults().subscribe({ next: r => this.labResults = r.data || [] });
   }
 
@@ -52,7 +57,7 @@ export class PatientMedicalRecordsComponent implements OnInit {
   }
 
   statusLabel(status: string): string {
-    return ({ pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', checked_in: 'Đang khám', completed: 'Đã khám', cancelled: 'Đã hủy' } as Record<string, string>)[status] || status;
+    return ({ pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', checked_in: 'Đang khám', completed: 'Đã khám', cancelled: 'Đã hủy', no_show: 'Vắng mặt' } as Record<string, string>)[status] || status;
   }
 
   formatDate(value?: string): string {
@@ -60,4 +65,6 @@ export class PatientMedicalRecordsComponent implements OnInit {
     const [year, month, day] = value.slice(0, 10).split('-');
     return `${day}/${month}/${year}`;
   }
+
+  togglePrescription(id: string): void { this.expandedPrescription = this.expandedPrescription === id ? '' : id; }
 }

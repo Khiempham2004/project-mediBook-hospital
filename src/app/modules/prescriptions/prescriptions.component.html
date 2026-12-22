@@ -1,0 +1,112 @@
+<main class="prescriptions-page">
+  <header>
+    <div>
+      <p class="eyebrow">MEDIBOOK HOSPITAL</p>
+      <h1>Đơn thuốc</h1>
+      <p class="sub">Tra cứu đơn thuốc theo hồ sơ và lần khám.</p>
+    </div>
+    <button *ngIf="canPrescribe" class="primary" (click)="startCreate()">+ Kê đơn thuốc</button>
+  </header>
+
+  <p *ngIf="error" class="notice error">{{ error }}</p>
+  <p *ngIf="message" class="notice success">{{ message }}</p>
+
+  <section *ngIf="canPrescribe && creating" class="editor card">
+    <h2>{{ editingId ? 'Cập nhật đơn thuốc' : 'Đơn thuốc mới' }}</h2>
+    <label>Mã hồ sơ y tế<input [(ngModel)]="recordId" placeholder="ID hồ sơ đã ký" /></label>
+    <div class="medicine" *ngFor="let item of items; let i = index">
+      <div class="medicine-title">
+        <strong>Thuốc {{ i + 1 }}</strong>
+        <button class="text danger" (click)="removeItem(i)" [disabled]="items.length === 1">
+          Xóa
+        </button>
+      </div>
+      <div class="fields">
+        <label>Tên thuốc<input [(ngModel)]="item.name" [name]="'name' + i" required /></label>
+        <label>Hàm lượng
+          <input [(ngModel)]="item.strength" [name]="'strength' + i" placeholder="500 mg" required />
+        </label>
+        <label>Liều dùng
+          <input [(ngModel)]="item.dosage" [name]="'dosage' + i" placeholder="1 viên/lần" required />
+        </label>
+        <label>Số lần uống
+          <input [(ngModel)]="item.frequency" [name]="'frequency' + i" placeholder="2 lần/ngày" required />
+        </label>
+        <label>Thời gian sử dụng
+          <input [(ngModel)]="item.duration" [name]="'duration' + i" placeholder="7 ngày" required />
+        </label>
+        <label>Hướng dẫn sử dụng
+          <input [(ngModel)]="item.instructions" [name]="'instructions' + i" placeholder="Uống sau bữa ăn" />
+        </label>
+      </div>
+    </div>
+    <button class="secondary" (click)="addItem()">+ Thêm thuốc</button>
+    <label class="notes">Ghi chú cho bệnh nhân<textarea [(ngModel)]="patientNotes" rows="3"></textarea>
+    </label>
+    <div class="actions">
+      <button class="secondary" (click)="cancel()">Hủy</button>
+      <button class="primary" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Đang lưu…' : 'Lưu đơn thuốc' }}
+      </button>
+    </div>
+  </section>
+
+  <div *ngIf="loading" class="empty">Đang tải đơn thuốc…</div>
+  <div *ngIf="!loading && !prescriptions.length" class="empty card">Chưa có đơn thuốc.</div>
+  <section class="list">
+    <article class="card prescription" *ngFor="let p of prescriptions">
+      <div class="rx-head">
+        <div>
+          <span class="pill">{{ p.medicalRecord?.recordCode || 'Đơn thuốc' }}</span>
+          <h2>
+            {{ p.patient?.name || 'Bệnh nhân' }}
+            <small *ngIf="isAdmin">· {{ p.patient?.phone || p.patient?.email }}</small>
+          </h2>
+          <p>{{ date(p.medicalRecord?.visitDate || p.createdAt) }} · {{ p.doctor?.name }}</p>
+        </div>
+        <div class="row-actions">
+          <button class="text" (click)="toggle(p._id)">
+            {{ expanded === p._id ? 'Thu gọn' : 'Xem chi tiết' }}
+          </button>
+          <button *ngIf="canPrescribe" class="text" (click)="edit(p)">Sửa</button>
+          <button *ngIf="canPrescribe" class="text danger" (click)="remove(p._id)">Xóa</button>
+        </div>
+      </div>
+      <p class="diagnosis" *ngIf="p.medicalRecord?.diagnosis">
+        Chẩn đoán: {{ p.medicalRecord.diagnosis }}
+      </p>
+      <div *ngIf="expanded === p._id" class="details">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thuốc</th>
+                <th>Hàm lượng</th>
+                <th>Liều dùng</th>
+                <th>Số lần uống</th>
+                <th>Thời gian</th>
+                <th>Hướng dẫn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of p.items">
+                <td>
+                  <strong>{{ m.name }}</strong>
+                </td>
+                <td>{{ m.strength }}</td>
+                <td>{{ m.dosage }}</td>
+                <td>{{ m.frequency }}</td>
+                <td>{{ m.duration }}</td>
+                <td>{{ m.instructions || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="patient-note" *ngIf="p.patientNotes">
+          <strong>Ghi chú cho bệnh nhân</strong>
+          <p>{{ p.patientNotes }}</p>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>

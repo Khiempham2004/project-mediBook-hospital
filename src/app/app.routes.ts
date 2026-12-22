@@ -32,9 +32,9 @@ export const routes: Routes = [
           },
           {
             path: 'appointments',
-            loadChildren: () =>
-              import('./modules/appointments/appointments.module').then(
-                (m) => m.AppointmentsModule,
+            loadComponent: () =>
+              import('./modules/appointments/pages/admin-appointments/admin-appointments.component').then(
+                (m) => m.AdminAppointmentsComponent,
               ),
           },
           {
@@ -47,6 +47,13 @@ export const routes: Routes = [
             loadChildren: () =>
               import('./modules/medical-records/medical-records.module').then(
                 (m) => m.MedicalRecordsModule,
+              ),
+          },
+          {
+            path: 'prescriptions',
+            loadComponent: () =>
+              import('./modules/prescriptions/prescriptions.component').then(
+                (m) => m.PrescriptionsComponent,
               ),
           },
           {
@@ -72,9 +79,9 @@ export const routes: Routes = [
           },
           {
             path: 'appointments',
-            loadChildren: () =>
-              import('./modules/appointments/appointments.module').then(
-                (m) => m.AppointmentsModule,
+            loadComponent: () =>
+              import('./modules/appointments/pages/doctor-visits/doctor-visits.component').then(
+                (m) => m.DoctorVisitsComponent,
               ),
           },
           {
@@ -82,6 +89,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./modules/medical-records/medical-records.component').then(
                 (m) => m.MedicalRecordsComponent,
+              ),
+          },
+          {
+            path: 'prescriptions',
+            loadComponent: () =>
+              import('./modules/prescriptions/prescriptions.component').then(
+                (m) => m.PrescriptionsComponent,
               ),
           },
           {
@@ -114,7 +128,17 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
-            loadComponent: () => import('./modules/medical-records/patient-medical-records.component').then((m) => m.PatientMedicalRecordsComponent),
+            loadComponent: () =>
+              import('./modules/medical-records/patient-medical-records.component').then(
+                (m) => m.PatientMedicalRecordsComponent,
+              ),
+          },
+          {
+            path: 'prescriptions',
+            loadComponent: () =>
+              import('./modules/prescriptions/prescriptions.component').then(
+                (m) => m.PrescriptionsComponent,
+              ),
           },
           {
             path: 'payments',

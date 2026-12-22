@@ -1,0 +1,98 @@
+<main class="admin-appointments">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">ĐIỀU PHỐI KHÁM BỆNH</span>
+      <h1>Quản lý lịch hẹn</h1>
+      <p>Xem lịch bệnh nhân đã đặt và xác nhận trước ngày khám.</p>
+    </div>
+    <button class="refresh" type="button" (click)="load()" [disabled]="loading">↻ Tải lại</button>
+  </header>
+  <section class="filters" aria-label="Lọc lịch hẹn">
+    <label>Trạng thái
+      <select [(ngModel)]="status" (ngModelChange)="load()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="pending">Chờ xác nhận</option>
+        <option value="confirmed">Đã xác nhận</option>
+        <option value="checked_in">Đang khám</option>
+        <option value="completed">Hoàn tất</option>
+        <option value="cancelled">Đã hủy</option>
+      </select>
+    </label>
+    <label class="date-filter-label">Ngày khám
+      <div class="calendar-filter">
+        <button type="button" class="calendar-trigger" (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám" [attr.aria-expanded]="calendarOpen">
+          {{ date ? formatDate(date) : 'Chọn ngày khám' }} <span aria-hidden="true">▦</span>
+        </button>
+        @if (calendarOpen) {
+          <div class="vietnamese-calendar" role="dialog" aria-label="Chọn ngày khám">
+            <div class="calendar-heading">
+              <div><button type="button" (click)="moveCalendarYear(-1)" aria-label="Năm trước">«</button><button type="button" (click)="moveCalendarMonth(-1)" aria-label="Tháng trước">‹</button></div>
+              <strong>{{ calendarTitle }}</strong>
+              <div><button type="button" (click)="moveCalendarMonth(1)" aria-label="Tháng sau">›</button><button type="button" (click)="moveCalendarYear(1)" aria-label="Năm sau">»</button></div>
+            </div>
+            <div class="calendar-grid calendar-weekdays">@for (weekday of weekdays; track weekday) { <span>{{ weekday }}</span> }</div>
+            <div class="calendar-grid calendar-dates">
+              @for (item of calendarDays; track item.date.getTime()) {
+                <button type="button" [class.other-month]="!item.currentMonth" [class.selected]="isSelectedCalendarDate(item.date)" [class.today]="isToday(item.date)" (click)="chooseCalendarDate(item.date)" [attr.aria-label]="item.day + ' ' + monthNames[item.date.getMonth()] + ' ' + item.date.getFullYear()">{{ item.day }}</button>
+              }
+            </div>
+            <div class="calendar-footer"><button type="button" (click)="clearCalendarDate()">Xóa ngày</button><button type="button" (click)="selectToday()">Hôm nay</button></div>
+          </div>
+        }
+      </div>
+    </label>
+  </section>
+  @if (error) {
+  <p class="message error" role="alert">{{ error }}</p>
+  }
+  @if (message) {
+  <p class="message success" role="status">{{ message }}</p>
+  }
+  <section class="appointment-list" aria-label="Danh sách lịch hẹn">
+    @for (item of appointments; track item._id) {
+    <article class="appointment-card">
+      <div class="date">
+        <strong>{{ item.date }}</strong><span>{{ item.time }}</span>
+      </div>
+      <div class="person">
+        <h2>{{ item.patient?.name || 'Bệnh nhân' }}</h2>
+        <p>{{ item.patient?.email }} · {{ item.patient?.phone || 'Chưa có số điện thoại' }}</p>
+        <small>{{ item.reason || 'Không có lý do khám' }}</small>
+      </div>
+      <div class="doctor">
+        <span>Bác sĩ</span><strong>{{ item.doctor?.name || 'Chưa rõ' }}</strong><small>{{ item.specialty ||
+          item.doctor?.specialty }}</small>
+      </div>
+      <span [class]="'status ' + item.status">{{ statusLabel(item.status) }}</span>
+      <div class="actions">
+        @if (item.status === 'pending') {
+        <button class="primary" type="button" [disabled]="!!busyId" (click)="update(item, 'confirmed')">
+          {{ busyId === item._id ? 'Đang lưu…' : 'Xác nhận lịch' }}
+        </button>
+        }
+        @if (item.status === 'pending' || item.status === 'confirmed') {
+        <button class="cancel" type="button" [disabled]="!!busyId" (click)="update(item, 'cancelled')">
+          Hủy lịch
+        </button>
+        }
+        @if (canMarkNoShow(item)) {
+        <button class="cancel" type="button" [disabled]="!!busyId" (click)="markNoShow(item)">
+          Ghi nhận vắng mặt
+        </button>
+        }
+      </div>
+    </article>
+    } @empty {
+    <div class="empty">
+      <strong>{{ loading ? 'Đang tải lịch hẹn…' : 'Không tìm thấy lịch hẹn' }}</strong>
+      <p>
+        {{
+        date
+        ? 'Thử bỏ lọc ngày hoặc chọn ngày khác.'
+        : 'Lịch bệnh nhân đặt sẽ hiển thị tại đây.'
+        }}
+      </p>
+    </div>
+    }
+  </section>
+</main>

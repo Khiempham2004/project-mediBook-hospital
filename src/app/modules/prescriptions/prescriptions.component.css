@@ -1,0 +1,40 @@
+:host { display: block; min-height: 100%; color: #19314b; background: #f5f8fc; }
+.prescriptions-page { max-width: 1180px; margin: auto; padding: 34px 26px; }
+header, .rx-head, .medicine-title, .actions, .row-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header { margin-bottom: 24px; }
+.eyebrow { margin: 0 0 6px; color: #3389bd; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+h1 { margin: 0; font-size: 30px; }
+.sub, .rx-head p { margin: 6px 0 0; color: #728399; }
+.card { margin-bottom: 15px; padding: 20px; border: 1px solid #e4ebf2; border-radius: 14px; background: #fff; box-shadow: 0 4px 18px #14345408; }
+.primary, .secondary { padding: 10px 16px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.primary { color: #fff; background: #167eae; }
+.secondary { color: #236b92; background: #eaf3f8; }
+.primary:disabled { opacity: .6; }
+.text { border: 0; color: #167eae; background: none; font-weight: 600; cursor: pointer; }
+.danger { color: #c34d55; }
+.editor { margin-bottom: 22px; }
+.editor h2 { margin: 0 0 16px; font-size: 19px; }
+.editor label { display: flex; flex-direction: column; gap: 6px; color: #586b80; font-size: 13px; }
+.editor input, .editor textarea { padding: 9px; border: 1px solid #dce5ed; border-radius: 7px; color: #19314b; font: inherit; }
+.medicine { margin: 15px 0; padding: 14px; border: 1px solid #e7edf3; border-radius: 10px; }
+.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.notes { margin-top: 16px; }
+.actions { justify-content: flex-end; margin-top: 17px; }
+.prescription h2 { margin: 8px 0 0; font-size: 18px; }
+.prescription small { color: #718399; font-size: 12px; font-weight: 400; }
+.pill { padding: 4px 9px; border-radius: 20px; color: #2377a5; background: #eaf5fb; font-size: 11px; font-weight: 700; }
+.diagnosis { margin: 15px 0 0; color: #566b80; font-size: 13px; }
+.details { margin-top: 17px; }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 11px 9px; border-bottom: 1px solid #edf1f4; text-align: left; vertical-align: top; }
+th { color: #6e8195; background: #f8fafc; }
+.patient-note { margin-top: 15px; padding: 12px; border-radius: 8px; background: #f6fafc; }
+.patient-note p { margin: 6px 0 0; color: #5c7085; white-space: pre-wrap; }
+.empty { padding: 35px; color: #75869a; text-align: center; }
+.notice { padding: 11px 14px; border-radius: 8px; }
+.error { color: #a63f48; background: #fff0f1; }
+.success { color: #267347; background: #ecf9f0; }
+.list { margin-top: 16px; }
+@media (max-width: 760px) { .prescriptions-page { padding: 20px 13px; } .fields { grid-template-columns: 1fr 1fr; } .rx-head { align-items: flex-start; flex-direction: column; } .row-actions { flex-wrap: wrap; } }
+@media (max-width: 460px) { .fields { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } }
