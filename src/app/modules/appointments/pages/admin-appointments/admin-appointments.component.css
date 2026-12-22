@@ -80,7 +80,7 @@
 
 .appointment-card {
     display: grid;
-    grid-template-columns: 105px minmax(210px, 1fr) minmax(150px, 0.7fr) auto auto;
+    grid-template-columns: 105px minmax(210px, 1.1fr) minmax(150px, 0.75fr) auto minmax(250px, 285px);
     align-items: center;
     gap: 18px;
     background: #fff;
@@ -162,8 +162,81 @@
 
 .actions {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 7px;
+    min-width: 0;
 }
+
+.actions-panel {
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    min-width: 0;
+}
+.nurse-assignment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: #48665e;
+    font-size: 12px;
+    font-weight: 650;
+    position: relative;
+}
+
+.assignment-title { grid-column: 1 / -1; }
+.nurse-picker { min-width: 0; position: relative; }
+.nurse-picker summary {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 30px 9px 11px;
+    border: 1px solid #d9e5e0;
+    border-radius: 8px;
+    background: #fff;
+    color: #17332d;
+    font: inherit;
+    font-weight: 400;
+    list-style: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.nurse-picker summary::-webkit-details-marker { display: none; }
+.nurse-picker summary::after { content: '⌄'; position: absolute; right: 11px; }
+.nurse-options {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    max-height: 190px;
+    overflow-y: auto;
+    padding: 5px;
+    border: 1px solid #d9e5e0;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 12px 28px #17332d1c;
+}
+.nurse-options label { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 6px; cursor: pointer; }
+.nurse-options label:hover { background: #eff8f5; }
+.nurse-options input { accent-color: #147c65; }
+.secondary {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #cfe2dc;
+    border-radius: 8px;
+    color: #176b57;
+    background: #eff8f5;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.secondary:disabled { opacity: .55; cursor: wait; }
 
 .primary {
     border: 0;
@@ -215,16 +288,14 @@
 
 @media (max-width: 900px) {
     .appointment-card {
-        grid-template-columns: 85px 1fr auto;
+        grid-template-columns: 85px minmax(0, 1fr) auto;
     }
 
     .doctor {
         grid-column: 2;
     }
 
-    .actions {
-        grid-column: 2;
-    }
+    .actions-panel { grid-column: 1 / -1; }
 
     .filters {
         flex-wrap: wrap;
@@ -246,7 +317,7 @@
 
     .person,
     .doctor,
-    .actions {
+    .actions-panel {
         grid-column: 1/-1;
     }
 

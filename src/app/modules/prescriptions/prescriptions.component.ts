@@ -15,7 +15,7 @@ export class PrescriptionsComponent implements OnInit {
   private api = inject(PrescriptionService);
   prescriptions: Prescription[] = [];
   items: PrescriptionItem[] = [this.newItem()];
-  role = localStorage.getItem('userRole') || '';
+  role = JSON.parse(localStorage.getItem('currentUser') || '{}').role || localStorage.getItem('userRole') || '';
   recordId = '';
   patientNotes = '';
   editingId = '';

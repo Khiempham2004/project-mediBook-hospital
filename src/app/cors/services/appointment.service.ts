@@ -15,7 +15,7 @@ export interface DoctorOption {
 export interface AppointmentItem {
   _id: string;
   patient: { _id: string; name: string; email: string; phone?: string };
-  doctor: { _id: string; name: string; specialty?: string };
+  doctor: { _id: string; name: string; specialty?: string; consultationFee?: number };
   date: string;
   time: string;
   specialty: string;

@@ -58,11 +58,15 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
-            loadComponent: () => import('./modules/lab-orders/lab-orders.component').then(m => m.LabOrdersComponent),
+            loadComponent: () =>
+              import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
           {
             path: 'staff',
-            loadComponent: () => import('./modules/staff/staff-management.component').then(m => m.StaffManagementComponent),
+            loadComponent: () =>
+              import('./modules/staff/staff-management/staff-management.component').then(
+                (m) => m.StaffManagementComponent,
+              ),
           },
           {
             path: 'payments',
@@ -108,7 +112,8 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
-            loadComponent: () => import('./modules/lab-orders/lab-orders.component').then(m => m.LabOrdersComponent),
+            loadComponent: () =>
+              import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
           {
             path: 'payments',
@@ -154,7 +159,8 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
-            loadComponent: () => import('./modules/lab-orders/lab-orders.component').then(m => m.LabOrdersComponent),
+            loadComponent: () =>
+              import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
           {
             path: 'payments',
@@ -165,12 +171,41 @@ export const routes: Routes = [
       },
       // Đường dẫn mặc định sau khi đăng nhập
       {
-        path: 'receptionist', component: AppLayout, canActivate: [roleGuard], data: { roles: ['receptionist'] },
-        children: [{ path: '', pathMatch: 'full', loadComponent: () => import('./modules/staff/receptionist-dashboard.component').then(m => m.ReceptionistDashboardComponent) }],
+        path: 'receptionist',
+        component: AppLayout,
+        canActivate: [roleGuard],
+        data: { roles: ['receptionist'] },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./modules/staff/receptionist-dashboard.component').then(
+                (m) => m.ReceptionistDashboardComponent,
+              ),
+          },
+        ],
       },
       {
-        path: 'nurse', component: AppLayout, canActivate: [roleGuard], data: { roles: ['nurse'] },
-        children: [{ path: '', pathMatch: 'full', loadComponent: () => import('./modules/staff/nurse-dashboard.component').then(m => m.NurseDashboardComponent) }],
+        path: 'nurse',
+        component: AppLayout,
+        canActivate: [roleGuard],
+        data: { roles: ['nurse'] },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./modules/staff/nurse-dashboard.component').then(
+                (m) => m.NurseDashboardComponent,
+              ),
+          },
+          {
+            path: 'payments',
+            loadComponent: () =>
+              import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
+          },
+        ],
       },
       {
         path: '',

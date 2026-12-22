@@ -46,7 +46,7 @@ export class DoctorVisitsComponent implements OnInit {
       treatmentPlan: '',
       conclusion: '',
       followUpDate: '',
-      prescriptions: [] as Array<{ name: string; dosage: string; frequency: string; duration: string; instructions: string }>,
+      prescriptions: [] as Array<{ name: string; strength: string; dosage: string; frequency: string; duration: string; instructions: string }>,
     };
   }
   load(): void {
@@ -105,7 +105,7 @@ export class DoctorVisitsComponent implements OnInit {
     this.selected = undefined;
   }
   addPrescription(): void {
-    this.form.prescriptions.push({ name: '', dosage: '', frequency: '', duration: '', instructions: '' });
+    this.form.prescriptions.push({ name: '', strength: '', dosage: '', frequency: '', duration: '', instructions: '' });
   }
   removePrescription(index: number): void {
     this.form.prescriptions.splice(index, 1);

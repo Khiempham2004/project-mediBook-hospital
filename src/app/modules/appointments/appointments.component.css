@@ -17,6 +17,8 @@ h2 { margin: 0 0 5px; font-size: 17px; }
 .stat-card strong { color: #173454; font-size: 25px; }
 .content-card { padding: 22px; }
 .section-heading { padding-bottom: 18px; }
+.patient-status-filter { display: grid; gap: 6px; min-width: 210px; color: #64778c; font-size: 12px; font-weight: 600; }
+.patient-status-filter select { height: 42px; padding: 0 12px; border: 1px solid #dce5ee; border-radius: 8px; color: #334a63; background: #fff; font: inherit; font-weight: 400; }
 .result-count { color: #75869b; font-size: 12px; white-space: nowrap; }
 .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 16px; }
 .pagination button { min-width: 34px; min-height: 34px; padding: 0 10px; border: 1px solid #dce5ee; border-radius: 7px; background: #fff; color: #53657c; font: inherit; font-size: 12px; cursor: pointer; }

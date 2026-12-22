@@ -1,27 +1,122 @@
-<section class="admin-page">
-  <header class="page-heading">
-    <div><span class="eyebrow">QUẢN TRỊ · TÀI CHÍNH</span><h1>Quản lý thanh toán</h1><p>Theo dõi giao dịch và tình trạng thu phí khám chữa bệnh.</p></div>
-    <button class="primary-button" type="button">Tải báo cáo</button>
-  </header>
-  <div class="stats-grid">
-    <article class="stat-card"><span>Tổng giao dịch</span><strong>0</strong><small>Trong hệ thống</small></article>
-    <article class="stat-card"><span>Đã thanh toán</span><strong>0 ₫</strong><small>Giao dịch thành công</small></article>
-    <article class="stat-card"><span>Đang chờ</span><strong>0</strong><small>Chưa hoàn tất</small></article>
-    <article class="stat-card"><span>Đã hoàn tiền</span><strong>0 ₫</strong><small>Tổng tiền hoàn lại</small></article>
-  </div>
-  <section class="content-card">
-    <div class="section-heading"><div><h2>Giao dịch gần đây</h2><p>Tra cứu thanh toán theo mã giao dịch hoặc bệnh nhân.</p></div><span class="result-count">0 giao dịch</span></div>
-    <div class="filter-bar">
-      <input class="search-box" nz-input type="search" placeholder="Mã giao dịch hoặc bệnh nhân" aria-label="Tìm giao dịch">
-      <nz-select aria-label="Lọc theo trạng thái" nzPlaceHolder="Tất cả trạng thái">
-        <nz-option nzValue="" nzLabel="Tất cả trạng thái"></nz-option>
-        <nz-option nzValue="success" nzLabel="Thành công"></nz-option>
-        <nz-option nzValue="pending" nzLabel="Đang chờ"></nz-option>
-        <nz-option nzValue="failed" nzLabel="Thất bại"></nz-option>
-        <nz-option nzValue="refunded" nzLabel="Đã hoàn tiền"></nz-option>
-      </nz-select>
-      <!-- <nz-date-picker nzFormat="dd/MM/yyyy" aria-label="Lọc theo ngày giao dịch"></nz-date-picker> -->
+<main class="payments-page">
+    <header>
+        <div>
+            <p class="eyebrow">MEDIBOOK · THANH TOÁN</p>
+            <h1>{{ isAdmin ? 'Quản lý thanh toán' : 'Thanh toán lịch khám' }}</h1>
+            <p>
+                {{
+                isAdmin
+                ? 'Tra cứu hóa đơn và cập nhật giao dịch đã đối soát.'
+                : isPatient ? 'Thanh toán hóa đơn đã được admin duyệt.' : 'Lập đề xuất phí khám và tiền thuốc cho bệnh nhân.'
+                }}
+            </p>
+        </div>
+        <button class="secondary" (click)="refresh()" [disabled]="loading">↻ Tải lại</button>
+    </header>
+    <p *ngIf="error" class="notice error">{{ error }}</p>
+    <p *ngIf="momoSetupMessage" class="notice error">{{ momoSetupMessage }}</p>
+    <p *ngIf="message" class="notice success">{{ message }}</p>
+    <section *ngIf="isAdmin && awaitingApproval.length" class="card">
+        <h2>Hóa đơn chờ admin duyệt</h2>
+        <article class="payment" *ngFor="let p of awaitingApproval">
+            <div>
+                <h3>{{ p.transactionCode }}</h3>
+                <p>{{ p.patient?.name }} · BS. {{ p.doctor?.name }}</p>
+                <label class="amount-field">Phí khám (₫)
+                    <input type="number" min="0" max="1000000000" step="1000" [(ngModel)]="p.consultationAmount" [name]="'admin-consultation-' + p._id" />
+                </label>
+                <label class="amount-field">Tiền thuốc (₫)
+                    <input type="number" min="0" max="1000000000" step="1000" [(ngModel)]="p.medicationAmount" [name]="'admin-medicine-' + p._id" />
+                </label>
+                <p>Tổng đề xuất: <strong>{{ money((p.consultationAmount || 0) + (p.medicationAmount || 0)) }}</strong></p>
+            </div>
+            <button class="primary" [disabled]="busy === p._id" (click)="approve(p)">{{ busy === p._id ? 'Đang duyệt…' : 'Duyệt hóa đơn' }}</button>
+        </article>
+    </section>
+    <section *ngIf="isBillingStaff && payableAppointments.length" class="card">
+        <h2>{{ role === 'doctor' ? 'Đề xuất hóa đơn lịch khám của tôi' : 'Đề xuất hóa đơn lịch được phân công' }}</h2>
+        <article class="appointment" *ngFor="let a of payableAppointments">
+            <div>
+                <strong>{{ a.date }} · {{ a.time }}</strong>
+                <p>
+                    {{ a.patient?.name ? a.patient.name + ' · ' : '' }}BS. {{ a.doctor.name }} ·
+                    {{ a.specialty || a.doctor.specialty }}
+                </p>
+                <small>Trạng thái lịch: {{ a.status }}</small>
+                <label class="amount-field">
+                    Phí khám (₫)
+                    <input type="number" min="0" max="1000000000" step="1000" inputmode="numeric"
+                        [name]="'consultation-' + a._id" [(ngModel)]="consultationAmount[a._id]" />
+                </label>
+                <label class="amount-field">Tiền thuốc dự kiến (₫)
+                    <input type="number" min="0" max="1000000000" step="1000" inputmode="numeric"
+                        [name]="'medicine-' + a._id" [(ngModel)]="medicationAmount[a._id]" />
+                </label>
+            </div>
+            <button class="primary" [disabled]="busy === a._id || (consultationAmount[a._id] || 0) + (medicationAmount[a._id] || 0) < 1 || (consultationAmount[a._id] || 0) + (medicationAmount[a._id] || 0) > 1000000000" (click)="create(a)">
+                {{ busy === a._id ? 'Đang gửi…' : 'Gửi admin duyệt' }}
+            </button>
+        </article>
+    </section>
+    <section class="card">
+        <h2>{{ isAdmin ? 'Giao dịch toàn viện' : 'Hóa đơn của tôi' }}</h2>
+        <p *ngIf="loading">Đang tải giao dịch…</p>
+        <p *ngIf="!loading && !payments.length" class="empty">Chưa có hóa đơn.</p>
+        <article class="payment" *ngFor="let p of payments">
+            <div>
+                <span class="pill" [attr.data-status]="p.status">{{ label(p.status) }}</span>
+                <h3>{{ p.transactionCode }}</h3>
+                <p>{{ p.patient?.name }} · BS. {{ p.doctor?.name }}</p>
+                <p>
+                    {{ p.appointment?.date }} {{ p.appointment?.time }} · {{ money(p.amount) }} ·
+                    {{ p.method }}
+                </p>
+                <div *ngIf="isPatient" class="readonly-amounts">
+                    <label>Phí khám (₫)<input type="number" [ngModel]="p.consultationAmount || 0" [name]="'patient-consultation-' + p._id" readonly /></label>
+                    <label>Tiền thuốc (₫)<input type="number" [ngModel]="p.medicationAmount || 0" [name]="'patient-medicine-' + p._id" readonly /></label>
+                    <strong>Tổng cần thanh toán: {{ money(p.amount) }}</strong>
+                </div>
+                <div *ngIf="p.method === 'bank_transfer' && p.status === 'pending'" class="transfer-info">
+                    <strong>Thông tin chuyển khoản</strong>
+                    <p *ngIf="bankInfo; else missingBankInfo">{{ bankInfo.bankName }} · STK {{ bankInfo.accountNumber }} · {{ bankInfo.accountName }}</p>
+                    <small *ngIf="bankInfo?.branch">Chi nhánh: {{ bankInfo.branch }}</small>
+                    <p>Nội dung chuyển khoản: <strong>{{ p.transactionCode }}</strong></p>
+                    <small>Chuyển khoản xong, admin hoặc bác sĩ sẽ đối soát và cập nhật hóa đơn.</small>
+                    <ng-template #missingBankInfo><p>Chưa cấu hình tài khoản nhận. Vui lòng liên hệ phòng khám.</p></ng-template>
+                </div>
+                <small *ngIf="p.paidAt">Đã thanh toán: {{ p.paidAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+            </div>
+            <button *ngIf="isPatient && p.approvalStatus === 'approved' && p.status === 'pending'" class="primary"
+                [disabled]="busy === p._id || !momoReady" (click)="pay(p)">
+                {{ busy === p._id ? 'Đang tạo QR…' : 'Thanh toán MoMo' }}
+            </button>
+            <span *ngIf="p.method === 'momo'" class="momo-auto">{{ p.status === 'paid' ? 'MoMo đã xác nhận thanh toán' : p.approvalStatus === 'awaiting_approval' ? 'Chờ admin duyệt hóa đơn' : p.provider === 'momo' ? 'MoMo tự xác nhận sau thanh toán' : 'Đã duyệt · chờ bệnh nhân thanh toán' }}</span>
+            <select *ngIf="isAdmin && p.method !== 'momo'" [ngModel]="p.status" (ngModelChange)="setStatus(p, $event)"
+                [name]="'status-' + p._id">
+                <option value="pending">Đang chờ</option>
+                <option value="paid">Đã thanh toán</option>
+                <option value="failed">Thất bại</option>
+                <option value="refunded" [disabled]="p.status !== 'paid'">Đã hoàn tiền</option>
+            </select>
+        </article>
+    </section>
+    <p class="hint">
+        Giao dịch MoMo được cập nhật tự động sau khi backend nhận IPN hợp lệ từ MoMo. Admin và bác sĩ
+        đang xem trang này sẽ thấy trạng thái mới tự động trong vài giây.
+    </p>
+    <div *ngIf="activePayment" class="modal-backdrop" (click)="closePaymentModal()">
+        <section class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="momo-title" (click)="$event.stopPropagation()">
+            <button class="modal-close" type="button" aria-label="Đóng" (click)="closePaymentModal()">×</button>
+            <p class="eyebrow">THANH TOÁN MOMO</p>
+            <h2 id="momo-title">Quét mã QR để thanh toán</h2>
+            <p class="modal-amount">{{ money(activePayment.amount) }}</p>
+            <img class="momo-qr" [src]="paymentQrUrl" alt="Mã QR thanh toán MoMo" />
+            <p class="modal-status" [attr.data-status]="activePayment.status">
+                {{ activePayment.status === 'paid' ? 'Thanh toán thành công' : activePayment.status === 'failed' ? 'Giao dịch thất bại' : 'Đang chờ MoMo xác nhận…' }}
+            </p>
+            <p class="modal-hint">Trạng thái tự cập nhật khi MoMo gửi xác nhận. Mã giao dịch: {{ activePayment.transactionCode }}</p>
+            <a class="secondary pay-link" [href]="activePayment.checkoutUrl" target="_blank" rel="noopener">Mở thanh toán MoMo</a>
+            <button class="primary" type="button" (click)="closePaymentModal()">Đóng</button>
+        </section>
     </div>
-    <div class="table-wrap"><table><thead><tr><th>MÃ GIAO DỊCH</th><th>BỆNH NHÂN</th><th>NỘI DUNG</th><th>NGÀY THANH TOÁN</th><th>SỐ TIỀN</th><th>TRẠNG THÁI</th></tr></thead><tbody><tr><td colspan="6"><div class="empty-state"><span class="empty-icon">₫</span><strong>Chưa có giao dịch</strong><p>Các khoản thanh toán sẽ được hiển thị tại đây.</p></div></td></tr></tbody></table></div>
-  </section>
-</section>
+</main>

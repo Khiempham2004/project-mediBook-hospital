@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppointmentItem, AppointmentService, AppointmentStatus } from '../../../../cors/services/appointment.service';
-import { StaffService, StaffUser } from '../../../staff/staff.service';
+import { StaffService } from '../../../../cors/services/staff.service';
+import { StaffUser } from '../../../../models/staff.model';
 
 @Component({
   standalone: true,
@@ -44,6 +45,19 @@ export class AdminAppointmentsComponent implements OnInit {
       next: () => { this.message = 'Đã cập nhật phân công điều dưỡng.'; this.busyId = ''; this.load(); },
       error: e => { this.error = e?.error?.message || 'Không thể phân công điều dưỡng.'; this.busyId = ''; },
     });
+  }
+  isNurseSelected(item: AppointmentItem, nurseId: string): boolean {
+    return (this.nurseSelection[item._id] || []).includes(nurseId);
+  }
+  toggleNurse(item: AppointmentItem, nurseId: string, event: Event): void {
+    const selected = new Set(this.nurseSelection[item._id] || []);
+    if ((event.target as HTMLInputElement).checked) selected.add(nurseId);
+    else selected.delete(nurseId);
+    this.nurseSelection[item._id] = [...selected];
+  }
+  selectedNurseNames(item: AppointmentItem): string[] {
+    const selected = new Set(this.nurseSelection[item._id] || []);
+    return this.nurses.filter(nurse => selected.has(nurse._id)).map(nurse => nurse.name);
   }
   get calendarTitle(): string {
     return `${this.monthNames[this.calendarMonth.getMonth()]} ${this.calendarMonth.getFullYear()}`;

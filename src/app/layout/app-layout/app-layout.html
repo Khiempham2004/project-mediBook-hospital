@@ -31,7 +31,10 @@
       <nav aria-label="Reception navigation"><a routerLink="/receptionist" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>▦</span>Lịch hẹn và tiếp nhận</a></nav>
     } @else if (user?.role === 'nurse') {
       <div class="nav-label">KHÔNG GIAN ĐIỀU DƯỠNG</div>
-      <nav aria-label="Nurse navigation"><a routerLink="/nurse" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>✚</span>Bệnh nhân được phân công</a></nav>
+      <nav aria-label="Nurse navigation">
+        <a routerLink="/nurse" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>✚</span>Bệnh nhân được phân công</a>
+        <a routerLink="/nurse/payments" routerLinkActive="active"><span>₫</span>Đề xuất thanh toán</a>
+      </nav>
     } @else {
       <div class="nav-label">KHÔNG GIAN BỆNH NHÂN</div>
       <nav aria-label="Patient navigation">

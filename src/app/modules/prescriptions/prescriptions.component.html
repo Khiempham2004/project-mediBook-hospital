@@ -11,9 +11,7 @@
   <p *ngIf="error" class="notice error">{{ error }}</p>
   <p *ngIf="message" class="notice success">{{ message }}</p>
 
-  <section 
-  /* *ngIf="canPrescribe && creating"  */
-  class="editor card">
+  <section /* *ngIf="canPrescribe && creating" */ class="editor card">
     <h2>{{ editingId ? 'Cập nhật đơn thuốc' : 'Đơn thuốc mới' }}</h2>
     <label>Mã hồ sơ y tế<input [(ngModel)]="recordId" placeholder="ID hồ sơ đã ký" /></label>
     <div class="medicine" *ngFor="let item of items; let i = index">
@@ -64,14 +62,18 @@
             {{ p.patient?.name || 'Bệnh nhân' }}
             <small *ngIf="isAdmin">· {{ p.patient?.phone || p.patient?.email }}</small>
           </h2>
-          <p>{{ date(p.medicalRecord?.visitDate || p.createdAt) }} · {{ p.doctor?.name }}</p>
+          <p>{{ date(p.medicalRecord?.visitDate || p.createdAt) }} · Bác sĩ phụ trách: {{ p.doctor?.name }}
+            <span *ngIf="p.prescribedBy">
+              · Người kê: {{ p.prescribedBy.name }} ({{ p.prescribedBy.role === 'nurse' ? 'Điều dưỡng' : 'Bác sĩ' }})
+            </span>
+          </p>
         </div>
         <div class="row-actions">
           <button class="text" (click)="toggle(p._id)">
             {{ expanded === p._id ? 'Thu gọn' : 'Xem chi tiết' }}
           </button>
-          <button *ngIf="canPrescribe" class="text" (click)="edit(p)">Sửa</button>
-          <button *ngIf="canPrescribe" class="text danger" (click)="remove(p._id)">Xóa</button>
+          <button *ngIf="canPrescribe && (!p.prescribedBy || p.prescribedBy.role === 'doctor')" class="text" (click)="edit(p)">Sửa</button>
+          <button *ngIf="canPrescribe && (!p.prescribedBy || p.prescribedBy.role === 'doctor')" class="text danger" (click)="remove(p._id)">Xóa</button>
         </div>
       </div>
       <p class="diagnosis" *ngIf="p.medicalRecord?.diagnosis">

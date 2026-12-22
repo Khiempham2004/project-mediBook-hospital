@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { PaymentsService } from '../../cors/services/payments.service';
 import { PaymentForm } from './component/payment-form/payment-form';
 import { PaymentMethod } from './component/payment-method/payment-method';
 import { PaymentStatus } from './component/payment-status/payment-status';
@@ -12,7 +11,6 @@ import { PaymentResult } from './pages/payment-result/payment-result';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { PaymentsComponent } from './payments.component';
 
 @NgModule({
   imports: [
@@ -20,7 +18,7 @@ import { PaymentsComponent } from './payments.component';
     NzDatePickerModule,
     NzInputModule,
     NzSelectModule,
-    RouterModule.forChild([{path : "" , component : PaymentsComponent}]),
+    RouterModule.forChild([{path : "" , loadComponent: () => import('./payments.component').then(m => m.PaymentsComponent)}]),
   ],
   declarations: [
     PaymentForm,
@@ -31,6 +29,6 @@ import { PaymentsComponent } from './payments.component';
     PaymentHistory,
     PaymentResult,
   ],
-  providers : [PaymentsService]
+  providers : []
 })
 export class PaymentsModule {}

@@ -15,7 +15,7 @@ import { LabOrder, LabOrderStatus } from '../../models/lab-order.model';
 export class LabOrdersComponent implements OnInit {
   private api = inject(LabOrderService);
   private appointmentsApi = inject(AppointmentService);
-  role = localStorage.getItem('userRole') || '';
+  role = JSON.parse(localStorage.getItem('currentUser') || '{}').role || localStorage.getItem('userRole') || '';
   orders: LabOrder[] = [];
   appointments: AppointmentItem[] = [];
   loading = true;
