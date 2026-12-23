@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { AppointmentItem, AppointmentService } from '../../cors/services/appointment.service';
 import { BankTransferInfo, Payment, PaymentStatus, PaymentsService } from '../../cors/services/payments.service';
 
@@ -22,7 +23,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   appointments: AppointmentItem[] = [];
   consultationAmount: Record<string, number> = {};
   medicationAmount: Record<string, number> = {};
-  loading = false;
+  loading = true;
   error = '';
   message = '';
   busy = '';
@@ -30,6 +31,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   private paymentPoll: ReturnType<typeof setInterval> | null = null;
   private staffPaymentPoll: ReturnType<typeof setInterval> | null = null;
   private paymentsLoaded = false;
+  private paymentsRequestInFlight = false;
   momoReady = false;
   momoSetupMessage = '';
   bankInfo: BankTransferInfo | null = null;
@@ -54,6 +56,12 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     );
   }
   ngOnInit() {
+    const cachedPayments = this.api.getCachedPayments();
+    if (cachedPayments) {
+      this.payments = cachedPayments;
+      this.loading = false;
+      this.paymentsLoaded = true;
+    }
     this.load();
     this.api.momoStatus().subscribe({
       next: (r) => {
@@ -85,8 +93,13 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     });
   }
   load(showLoading = true) {
+    if (this.paymentsRequestInFlight) return;
+    this.paymentsRequestInFlight = true;
     if (showLoading) this.loading = true;
-    this.api.list().subscribe({
+    this.api.list().pipe(finalize(() => {
+      this.paymentsRequestInFlight = false;
+      this.loading = false;
+    })).subscribe({
       next: (r) => {
         const previous = new Map(this.payments.map((p) => [p._id, p.status]));
         const pendingEdits = new Map(this.payments.filter((p) => p.approvalStatus === 'awaiting_approval').map((p) => [p._id, { consultationAmount: p.consultationAmount, medicationAmount: p.medicationAmount }]));
@@ -97,13 +110,9 @@ export class PaymentsComponent implements OnInit, OnDestroy {
         const newlyPaid = this.payments.find((p) => previous.get(p._id) !== 'paid' && p.status === 'paid');
         if (this.paymentsLoaded && newlyPaid && (this.isAdmin || this.role === 'doctor')) this.message = `MoMo đã xác nhận thanh toán ${this.money(newlyPaid.amount)} · ${newlyPaid.transactionCode}.`;
         this.paymentsLoaded = true;
-        if (showLoading) this.loading = false;
       },
       error: (e) => {
-        if (showLoading) {
-          this.error = e?.error?.message || 'Không thể tải thanh toán.';
-          this.loading = false;
-        }
+        this.error = e?.error?.message || 'Không thể tải thanh toán.';
       },
     });
   }

@@ -6,6 +6,11 @@ import { DoctorLayout } from './layout/doctor-layout/doctor-layout';
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'login',
+  },
+  {
     path: 'login',
     loadComponent: () => import('./modules/auth/login/login').then((m) => m.LoginComponent),
   },

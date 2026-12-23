@@ -99,7 +99,7 @@
     </article>
     } @empty {
     <div class="empty">
-      <strong>{{ loading ? 'Đang tải lịch hẹn…' : 'Không tìm thấy lịch hẹn' }}</strong>
+      <strong *ngIf="!loading">Không tìm thấy lịch hẹn</strong>
       <p>
         {{
         date

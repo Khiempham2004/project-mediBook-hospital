@@ -55,7 +55,7 @@
     </article>
     } @empty {
     <div class="empty">
-      <strong>{{ loading ? 'Đang tải lịch khám…' : 'Chưa có lịch khám hôm nay' }}</strong>
+      <strong *ngIf="!loading">Chưa có lịch khám hôm nay</strong>
       <p>Lịch hẹn của bệnh nhân sẽ hiển thị tại đây.</p>
     </div>
     }

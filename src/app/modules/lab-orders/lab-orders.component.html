@@ -60,7 +60,6 @@
       </button>
     </div>
   </section>
-  <!-- <p *ngIf="loading" class="empty card">Đang tải xét nghiệm…</p> -->
   <p *ngIf="!loading && !orders.length" class="empty card">Chưa có chỉ định xét nghiệm.</p>
   <section class="order-list">
     <article class="card order" *ngFor="let order of orders">

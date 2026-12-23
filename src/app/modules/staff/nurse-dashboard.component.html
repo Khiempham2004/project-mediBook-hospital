@@ -1,4 +1,94 @@
-<main class="staff-page"><header><div><p class="eyebrow">MEDIBOOK · ĐIỀU DƯỠNG</p><h1>Bệnh nhân được phân công</h1><p>Ghi nhận sinh hiệu, thông tin chăm sóc và đơn thuốc liên kết hồ sơ khám.</p></div><button class="secondary" (click)="load()" [disabled]="loading">↻ Tải lại</button></header><p *ngIf="error" class="notice error">{{ error }}</p><p *ngIf="message" class="notice success">{{ message }}</p>
-<section class="card-list"><article class="card" *ngFor="let task of tasks"><div><span class="pill">{{ task.status }}</span><h2>{{ task.patient.name }}</h2><p>{{ task.patient.phone || task.patient.email }} · {{ task.date }} {{ task.time }}</p><p>Bác sĩ phụ trách: {{ task.doctor.name }}</p><p *ngFor="let note of task.careNotes">{{ note.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ note.nurse.name }}: {{ note.careNotes || 'Đã ghi nhận sinh hiệu' }}</p></div><div class="actions"><button class="primary" *ngIf="task.status === 'confirmed' || task.status === 'checked_in'" (click)="open(task)">Ghi nhận chăm sóc</button><button class="secondary" *ngIf="task.medicalRecord?.clinicalStatus === 'signed' && task.medicalRecord?.adminStatus === 'active'" (click)="openPrescription(task)">Kê đơn thuốc</button></div></article><p *ngIf="!loading && !tasks.length" class="empty">Chưa có bệnh nhân được phân công. Admin cần gán điều dưỡng vào lịch khám.</p><p *ngIf="loading" class="empty">Đang tải phân công…</p></section>
-<div class="overlay" *ngIf="selected"><form class="dialog card" (ngSubmit)="save()"><h2>Chăm sóc · {{ selected.patient.name }}</h2><div class="form-grid"><label>Huyết áp<input name="bp" [(ngModel)]="form.bloodPressure" placeholder="120/80"></label><label>Nhiệt độ (°C)<input type="number" name="temperature" min="20" max="50" step="0.1" [(ngModel)]="form.temperature"></label><label>Nhịp tim (lần/phút)<input type="number" name="heartRate" min="0" max="300" [(ngModel)]="form.heartRate"></label><label>Cân nặng (kg)<input type="number" name="weight" min="0" max="500" step="0.1" [(ngModel)]="form.weight"></label><label class="wide">Thông tin chăm sóc<textarea name="careNotes" rows="4" maxlength="3000" [(ngModel)]="form.careNotes"></textarea></label></div><p class="notice">Điều dưỡng không thể chỉnh sửa chẩn đoán.</p><div class="actions"><button type="button" class="secondary" (click)="selected = undefined">Đóng</button><button class="primary" [disabled]="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button></div></form></div>
-<div class="overlay" *ngIf="prescribing"><form class="dialog card" (ngSubmit)="savePrescription()"><h2>Kê đơn · {{ prescribing.patient.name }}</h2><p>Hồ sơ {{ prescribing.medicalRecord?.recordCode }} · {{ prescribing.medicalRecord?.diagnosis }}</p><div class="medicine" *ngFor="let item of prescriptionItems; let i = index"><h3>Thuốc {{ i + 1 }}</h3><div class="form-grid"><label>Tên thuốc<input [name]="'med-name-' + i" [(ngModel)]="item.name" required></label><label>Hàm lượng<input [name]="'med-strength-' + i" [(ngModel)]="item.strength"></label><label>Liều dùng<input [name]="'med-dose-' + i" [(ngModel)]="item.dosage" required></label><label>Tần suất<input [name]="'med-frequency-' + i" [(ngModel)]="item.frequency" required></label><label>Thời gian dùng<input [name]="'med-duration-' + i" [(ngModel)]="item.duration" required></label><label>Hướng dẫn<input [name]="'med-instructions-' + i" [(ngModel)]="item.instructions"></label></div></div><button type="button" class="secondary" (click)="addPrescriptionItem()">+ Thêm thuốc</button><label class="wide">Dặn dò<textarea name="patientNotes" [(ngModel)]="patientNotes"></textarea></label><p class="notice">Đơn thuốc lưu người kê và liên kết hồ sơ; chẩn đoán do bác sĩ phụ trách giữ nguyên.</p><div class="actions"><button type="button" class="secondary" (click)="prescribing = undefined">Đóng</button><button class="primary" [disabled]="saving">{{ saving ? 'Đang lưu…' : 'Lưu đơn thuốc' }}</button></div></form></div></main>
+<main class="staff-page">
+    <header>
+        <div>
+            <p class="eyebrow">MEDIBOOK · ĐIỀU DƯỠNG</p>
+            <h1>Bệnh nhân được phân công</h1>
+            <p>Ghi nhận sinh hiệu, thông tin chăm sóc và đơn thuốc liên kết hồ sơ khám.</p>
+        </div>
+        <button class="secondary" (click)="load()" [disabled]="loading">↻ Tải lại</button>
+    </header>
+    <p *ngIf="error" class="notice error">{{ error }}</p>
+    <p *ngIf="message" class="notice success">{{ message }}</p>
+    <section class="card-list">
+        <article class="card" *ngFor="let task of tasks">
+            <div>
+                <span class="pill">{{ task.status }}</span>
+                <h2>{{ task.patient.name }}</h2>
+                <p>{{ task.patient.phone || task.patient.email }} · {{ task.date }} {{ task.time }}</p>
+                <p>Bác sĩ phụ trách: {{ task.doctor.name }}</p>
+                <p *ngFor="let note of task.careNotes">
+                    {{ note.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ note.nurse.name }}:
+                    {{ note.careNotes || 'Đã ghi nhận sinh hiệu' }}
+                </p>
+            </div>
+            <div class="actions">
+                <button class="primary" *ngIf="task.status === 'confirmed' || task.status === 'checked_in'"
+                    (click)="open(task)">
+                    Ghi nhận chăm sóc</button><button class="secondary" *ngIf="
+            task.medicalRecord?.clinicalStatus === 'signed' &&
+            task.medicalRecord?.adminStatus === 'active'
+          " (click)="openPrescription(task)">
+                    Kê đơn thuốc
+                </button>
+            </div>
+        </article>
+        <p *ngIf="!loading && !tasks.length" class="empty">
+            Chưa có bệnh nhân được phân công. Admin cần gán điều dưỡng vào lịch khám.
+        </p>
+    </section>
+    <div class="overlay" *ngIf="selected">
+        <form class="dialog card" (ngSubmit)="save()">
+            <h2>Chăm sóc · {{ selected.patient.name }}</h2>
+            <div class="form-grid">
+                <label>Huyết áp<input name="bp" [(ngModel)]="form.bloodPressure"
+                        placeholder="120/80" /></label><label>Nhiệt độ (°C)<input type="number" name="temperature"
+                        min="20" max="50" step="0.1" [(ngModel)]="form.temperature" /></label><label>Nhịp tim
+                    (lần/phút)<input type="number" name="heartRate" min="0" max="300"
+                        [(ngModel)]="form.heartRate" /></label><label>Cân nặng (kg)<input type="number" name="weight"
+                        min="0" max="500" step="0.1" [(ngModel)]="form.weight" /></label><label class="wide">Thông tin
+                    chăm sóc<textarea name="careNotes" rows="4" maxlength="3000"
+                        [(ngModel)]="form.careNotes"></textarea>
+                </label>
+            </div>
+            <p class="notice">Điều dưỡng không thể chỉnh sửa chẩn đoán.</p>
+            <div class="actions">
+                <button type="button" class="secondary" (click)="selected = undefined">Đóng</button><button
+                    class="primary" [disabled]="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
+            </div>
+        </form>
+    </div>
+    <div class="overlay" *ngIf="prescribing">
+        <form class="dialog card" (ngSubmit)="savePrescription()">
+            <h2>Kê đơn · {{ prescribing.patient.name }}</h2>
+            <p>
+                Hồ sơ {{ prescribing.medicalRecord?.recordCode }} ·
+                {{ prescribing.medicalRecord?.diagnosis }}
+            </p>
+            <div class="medicine" *ngFor="let item of prescriptionItems; let i = index">
+                <h3>Thuốc {{ i + 1 }}</h3>
+                <div class="form-grid">
+                    <label>Tên thuốc<input [name]="'med-name-' + i" [(ngModel)]="item.name"
+                            required /></label><label>Hàm lượng<input [name]="'med-strength-' + i"
+                            [(ngModel)]="item.strength" /></label><label>Liều dùng<input [name]="'med-dose-' + i"
+                            [(ngModel)]="item.dosage" required /></label><label>Tần suất<input
+                            [name]="'med-frequency-' + i" [(ngModel)]="item.frequency" required /></label><label>Thời
+                        gian dùng<input [name]="'med-duration-' + i" [(ngModel)]="item.duration"
+                            required /></label><label>Hướng dẫn<input [name]="'med-instructions-' + i"
+                            [(ngModel)]="item.instructions" /></label>
+                </div>
+            </div>
+            <button type="button" class="secondary" (click)="addPrescriptionItem()">+ Thêm thuốc</button><label
+                class="wide">Dặn dò<textarea name="patientNotes" [(ngModel)]="patientNotes"></textarea>
+            </label>
+            <p class="notice">
+                Đơn thuốc lưu người kê và liên kết hồ sơ; chẩn đoán do bác sĩ phụ trách giữ nguyên.
+            </p>
+            <div class="actions">
+                <button type="button" class="secondary" (click)="prescribing = undefined">Đóng</button><button
+                    class="primary" [disabled]="saving">
+                    {{ saving ? 'Đang lưu…' : 'Lưu đơn thuốc' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</main>

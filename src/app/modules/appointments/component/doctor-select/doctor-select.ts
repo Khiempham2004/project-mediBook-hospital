@@ -1,9 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DoctorOption } from '../../../../cors/services/appointment.service';
 
 @Component({
   selector: 'app-doctor-select',
-  styleUrl: './doctor-select.css',
   templateUrl: './doctor-select.html',
-  standalone : false,
+  styleUrl: './doctor-select.css',
+  standalone: false,
 })
-export class DoctorSelect {}
+export class DoctorSelect {
+  @Input() doctors: DoctorOption[] = [];
+  @Input() value = '';
+  @Input() loading = false;
+  @Input() disabled = false;
+  @Input() error = '';
+  @Output() valueChange = new EventEmitter<string>();
+}

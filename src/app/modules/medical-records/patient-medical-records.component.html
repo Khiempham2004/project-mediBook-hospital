@@ -90,7 +90,7 @@
           } @empty {
           <tr>
             <td colspan="6">
-              {{ loading ? 'Đang tải lịch sử khám…' : 'Chưa có lịch sử khám.' }}
+              <span *ngIf="!loading">Chưa có lịch sử khám.</span>
             </td>
           </tr>
           }

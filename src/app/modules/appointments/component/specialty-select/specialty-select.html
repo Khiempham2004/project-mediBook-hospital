@@ -1,1 +1,17 @@
-<p>specialty-select works!</p>
+<nz-select
+  name="specialty"
+  [ngModel]="value"
+  (ngModelChange)="valueChange.emit($event)"
+  [nzLoading]="loading"
+  [nzDisabled]="loading || !!error || specialties.length === 0"
+  nzPlaceHolder="Chọn chuyên khoa"
+>
+  @for (specialty of specialties; track specialty) {
+    <nz-option [nzValue]="specialty" [nzLabel]="specialty"></nz-option>
+  }
+</nz-select>
+@if (error) {
+  <p class="form-hint error">{{ error }}</p>
+} @else if (!loading && specialties.length === 0) {
+  <p class="form-hint">Chưa có chuyên khoa khả dụng.</p>
+}

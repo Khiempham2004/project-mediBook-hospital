@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-specialty-select',
-  styleUrl: './specialty-select.css',
   templateUrl: './specialty-select.html',
-  standalone : false
+  styleUrl: './specialty-select.css',
+  standalone: false,
 })
-export class SpecialtySelect {}
+export class SpecialtySelect {
+  @Input() specialties: string[] = [];
+  @Input() value = '';
+  @Input() loading = false;
+  @Input() error = '';
+  @Output() valueChange = new EventEmitter<string>();
+}

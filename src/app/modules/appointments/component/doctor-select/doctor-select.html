@@ -1,1 +1,17 @@
-<p>doctor-select works!</p>
+<nz-select
+  name="doctor"
+  [ngModel]="value"
+  (ngModelChange)="valueChange.emit($event)"
+  [nzLoading]="loading"
+  [nzDisabled]="disabled || loading || !!error || doctors.length === 0"
+  nzPlaceHolder="Chọn bác sĩ"
+>
+  @for (doctor of doctors; track doctor.id) {
+    <nz-option [nzValue]="doctor.id" [nzLabel]="doctor.name"></nz-option>
+  }
+</nz-select>
+@if (error) {
+  <p class="form-hint error">{{ error }}</p>
+} @else if (!loading && !disabled && doctors.length === 0) {
+  <p class="form-hint">Chuyên khoa này chưa có bác sĩ khả dụng.</p>
+}

@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { timeout } from 'rxjs';
+import { tap, timeout } from 'rxjs';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 export interface Payment {
   _id: string;
@@ -31,6 +31,11 @@ export interface BankTransferInfo {
 export class PaymentsService {
   private http = inject(HttpClient);
   private readonly url = 'http://localhost:3001/api/payments';
+  private cachedPayments: Payment[] | null = null;
+
+  getCachedPayments(): Payment[] | null {
+    return this.cachedPayments;
+  }
   momoStatus() {
     return this.http.get<{ success: boolean; ready: boolean; missing: string[] }>(`${this.url}/momo/status`);
   }
@@ -46,7 +51,10 @@ export class PaymentsService {
   list() {
     return this.http
       .get<{ success: boolean; data: Payment[] }>(this.url, this.options())
-      .pipe(timeout({ first: 15000 }));
+      .pipe(
+        timeout({ first: 15000 }),
+        tap((response) => { this.cachedPayments = response.data || []; }),
+      );
   }
   get(id: string) {
     return this.http

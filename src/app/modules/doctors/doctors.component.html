@@ -7,7 +7,7 @@
     </div>
     <div class="heading-actions">
       <button class="secondary-button" type="button" [disabled]="loading" (click)="loadDoctors()">
-        {{ loading ? 'Đang tải…' : 'Tải lại' }}
+        Tải lại
       </button>
       <button class="primary-button" type="button" (click)="openCreateForm()">+ Thêm bác sĩ</button>
     </div>
@@ -104,17 +104,13 @@
             <td colspan="5">
               <div class="empty-state">
                 <span class="empty-icon">✚</span><strong>{{
-                  loading
-                  ? 'Đang tải danh sách bác sĩ…'
-                  : doctors.length
+                  doctors.length
                   ? 'Không tìm thấy bác sĩ phù hợp'
                   : 'Chưa có hồ sơ bác sĩ'
                   }}</strong>
                 <p>
                   {{
-                  loading
-                  ? 'Vui lòng chờ trong giây lát.'
-                  : doctors.length
+                  doctors.length
                   ? 'Thử thay đổi từ khóa hoặc bộ lọc.'
                   : 'Thêm bác sĩ để bệnh nhân có thể xem và đặt lịch khám.'
                   }}

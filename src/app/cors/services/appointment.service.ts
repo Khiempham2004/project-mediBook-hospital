@@ -2,7 +2,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 
-export type AppointmentStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'no_show';
+export type AppointmentStatus =
+  'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'no_show';
 
 export interface DoctorOption {
   id: string;
@@ -95,8 +96,19 @@ export class AppointmentService {
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  createFrontDeskAppointment(data: { patientId: string; doctorId: string; date: string; time: string; reason: string }) {
-    return this.http.post<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments/front-desk`, data, this.authOptions())
+  createFrontDeskAppointment(data: {
+    patientId: string;
+    doctorId: string;
+    date: string;
+    time: string;
+    reason: string;
+  }) {
+    return this.http
+      .post<ApiResponse<AppointmentItem>>(
+        `${this.apiUrl}/appointments/front-desk`,
+        data,
+        this.authOptions(),
+      )
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
@@ -121,7 +133,12 @@ export class AppointmentService {
   }
 
   assignNurses(id: string, nurseIds: string[]) {
-    return this.http.patch<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments/${id}/nurses`, { nurseIds }, this.authOptions())
+    return this.http
+      .patch<ApiResponse<AppointmentItem>>(
+        `${this.apiUrl}/appointments/${id}/nurses`,
+        { nurseIds },
+        this.authOptions(),
+      )
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 

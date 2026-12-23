@@ -15,7 +15,7 @@
     <div class="heading-actions">
       <span class="result-count">{{ totalAppointments }} lịch hẹn</span><button type="button" class="secondary-button"
         [disabled]="loading" (click)="loadAppointments()">
-        {{ loading ? 'Đang tải…' : 'Tải lại' }}
+        Tải lại
       </button>
     </div>
   </header>
@@ -123,13 +123,10 @@
           <tr>
             <td colspan="6">
               <div class="empty-state">
-                <span class="empty-icon">▦</span><strong>{{ loading ? 'Đang tải lịch khám…' : 'Chưa có lịch khám'
-                  }}</strong>
+                <span class="empty-icon">▦</span><strong *ngIf="!loading">Chưa có lịch khám</strong>
                 <p>
                   {{
-                  loading
-                  ? 'Vui lòng chờ trong giây lát.'
-                  : 'Các lịch hẹn sẽ xuất hiện tại đây.'
+                  'Các lịch hẹn sẽ xuất hiện tại đây.'
                   }}
                 </p>
               </div>
@@ -192,7 +189,7 @@
         </nz-form-item>
         @if (doctors.length === 0) {
         <p class="form-hint">
-          {{ doctorsLoading ? 'Đang tải danh sách bác sĩ…' : 'Chưa có bác sĩ khả dụng.' }}
+          <span *ngIf="!doctorsLoading">Chưa có bác sĩ khả dụng.</span>
         </p>
         }
         <nz-form-item>
@@ -245,9 +242,6 @@
           <legend>Giờ khám</legend>
           @if (!selectedDoctorId || !selectedDate) {
           <p class="form-hint">Chọn bác sĩ và ngày để xem giờ còn trống.</p>
-          }
-          @if (availabilityLoading) {
-          <p class="form-hint">Đang tải giờ khám…</p>
           }
           @for (slot of availableSlots; track slot.time) {
           <button type="button" class="slot" [class.selected]="selectedTime === slot.time" [disabled]="!slot.available"
@@ -313,11 +307,10 @@
         </article>
         } @empty {
         <div class="empty-state">
-          <span class="empty-icon">▦</span><strong>{{ loading ? 'Đang tải lịch khám…' : 'Bạn chưa có lịch khám'
-            }}</strong>
+          <span class="empty-icon">▦</span><strong *ngIf="!loading">Bạn chưa có lịch khám</strong>
           <p>
             {{
-            loading ? 'Vui lòng chờ trong giây lát.' : 'Lịch hẹn mới sẽ xuất hiện tại đây.'
+            'Lịch hẹn mới sẽ xuất hiện tại đây.'
             }}
           </p>
         </div>

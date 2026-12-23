@@ -6,7 +6,7 @@
       <p>Tra cứu hồ sơ phục vụ quản trị. Nội dung chuyên môn chỉ được xem, không thể chỉnh sửa.</p>
     </div>
     <button class="secondary-button" type="button" [disabled]="loading" (click)="loadRecords()">
-      {{ loading ? 'Đang tải…' : 'Tải lại' }}
+      Tải lại
     </button>
   </header>
 
@@ -121,9 +121,7 @@
             <td colspan="8">
               <div class="empty-state">
                 <span class="empty-icon">▤</span>
-                <!-- <strong>{{ loading ? 'Đang tải hồ sơ y tế…' : 'Chưa có hồ sơ y tế' }}</strong> -->
-                <p>{{ loading ? 'Vui lòng chờ trong giây lát.' : 'Hồ sơ được tạo từ dữ liệu khám thực tế sẽ xuất hiện
-                  tại đây.' }}</p>
+                <p *ngIf="!loading">Hồ sơ được tạo từ dữ liệu khám thực tế sẽ xuất hiện tại đây.</p>
               </div>
             </td>
           </tr>
@@ -157,7 +155,6 @@
       </div>
       <button class="close-button" type="button" aria-label="Đóng" (click)="closeDetail()">×</button>
     </header>
-    @if (detailLoading) { <div class="modal-message">Đang tải chi tiết hồ sơ…</div> }
     @if (detailError) { <div class="message error">{{ detailError }}</div> }
     @if (selectedRecord) {
     <div class="detail-grid">

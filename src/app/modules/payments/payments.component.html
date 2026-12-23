@@ -60,7 +60,6 @@
     </section>
     <section class="card">
         <h2>{{ isAdmin ? 'Giao dịch toàn viện' : 'Hóa đơn của tôi' }}</h2>
-        <p *ngIf="loading">Đang tải giao dịch…</p>
         <p *ngIf="!loading && !payments.length" class="empty">Chưa có hóa đơn.</p>
         <article class="payment" *ngFor="let p of payments">
             <div>

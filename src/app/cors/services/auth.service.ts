@@ -5,6 +5,7 @@ import { tap } from 'rxjs';
 interface AuthResponse {
   success: boolean;
   token: string;
+  refreshToken: string;
   role: 'patient' | 'doctor' | 'admin' | 'receptionist' | 'nurse';
   user: {
     _id: string;
@@ -33,12 +34,20 @@ export class AuthService {
       tap((res) => {
         const role = String(res.role || res.user.role).trim().toLowerCase();
         localStorage.setItem('accessToken', res.token);
+        localStorage.setItem('refreshToken', res.refreshToken);
         localStorage.setItem(
           'currentUser',
           JSON.stringify({ ...res.user, role }),
         );
       }),
     );
+  }
+
+  storeTokens(res: Pick<AuthResponse, 'token' | 'refreshToken' | 'role' | 'user'>) {
+    const role = String(res.role || res.user.role).trim().toLowerCase();
+    localStorage.setItem('accessToken', res.token);
+    localStorage.setItem('refreshToken', res.refreshToken);
+    localStorage.setItem('currentUser', JSON.stringify({ ...res.user, role }));
   }
 
   isLoggedIn(): boolean {
@@ -74,6 +83,7 @@ export class AuthService {
 
   logout() {
     localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
     localStorage.removeItem('currentUser');
     this.router.navigate(['/login']);
   }

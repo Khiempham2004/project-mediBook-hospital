@@ -8,7 +8,12 @@ export interface NurseTask {
   time: string;
   status: string;
   reason: string;
-  patient: { _id: string; name: string; email: string; phone?: string };
+  patient: { 
+    _id: string; 
+    name: string; 
+    email: string; 
+    phone?: string 
+  };
   medicalRecord?: {
     _id: string;
     recordCode: string;
@@ -16,9 +21,15 @@ export interface NurseTask {
     clinicalStatus: string;
     adminStatus: string;
   } | null;
-  doctor: { _id: string; name: string; specialty?: string };
+  doctor: { 
+    _id: string; 
+    name: string; 
+    specialty?: string 
+  };
   careNotes: Array<{
-    nurse: { name: string };
+    nurse: { 
+      name: string 
+    };
     vitalSigns: Record<string, string | number>;
     careNotes: string;
     createdAt: string;
