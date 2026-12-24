@@ -1,0 +1,125 @@
+.calendar-picker {
+    position: relative;
+    width: 100%;
+}
+
+.calendar-input {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #d9e0e8;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.calendar-input:focus {
+    outline: none;
+    border-color: #1677ff;
+}
+
+.calendar-input:disabled {
+    background: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.calendar-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1000;
+    width: 300px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.calendar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.calendar-heading strong {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.calendar-heading button,
+.calendar-grid button,
+.calendar-today {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.calendar-heading button {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+}
+
+.calendar-heading button:hover {
+    background: #f0f5ff;
+    color: #1677ff;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-weekday {
+    padding: 8px 0;
+    color: #8c8c8c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.calendar-grid button {
+    height: 34px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.calendar-grid button:hover:not(:disabled) {
+    background: #e6f4ff;
+    color: #1677ff;
+}
+
+.calendar-grid button.other-month {
+    color: #bfbfbf;
+}
+
+.calendar-grid button.selected {
+    background: #1677ff;
+    color: white;
+}
+
+.calendar-grid button:disabled {
+    color: #d9d9d9;
+    cursor: not-allowed;
+}
+
+.calendar-today {
+    display: block;
+    margin: 12px auto 0;
+    color: #1677ff;
+    font-size: 13px;
+}
+
+.calendar-today:disabled {
+    color: #bfbfbf;
+    cursor: not-allowed;
+}

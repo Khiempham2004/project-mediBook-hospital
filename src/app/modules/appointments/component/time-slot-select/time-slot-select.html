@@ -1,1 +1,24 @@
-<p>time-slot-select works!</p>
+<div class="time-slot-select">
+    @if (loading) {
+    <p class="form-hint">Đang tải khung giờ khám...</p>
+    } @else if (error) {
+    <p class="form-hint error">{{ error }}</p>
+    } @else if (disabled) {
+    <p class="form-hint">
+        Vui lòng chọn bác sĩ và ngày khám.
+    </p>
+    } @else if (availableSlots.length === 0) {
+    <p class="form-hint">
+        Không có khung giờ khám khả dụng trong ngày này.
+    </p>
+    } @else {
+    <div class="slot-list">
+        @for (slot of availableSlots; track slot.time) {
+        <button type="button" class="slot" [class.selected]="value === slot.time" (click)="valueChange.emit(slot.time)">
+            {{ slot.time }}
+        </button>
+        }
+    </div>
+    }
+
+</div>

@@ -1,6 +1,13 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { AppointmentItem, AppointmentService, AppointmentStatus, DoctorOption } from '../../cors/services/appointment.service';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  AppointmentItem,
+  AppointmentService,
+  AppointmentStatus,
+  DoctorOption,
+  TimeSlot,
+} from '../../cors/services/appointment.service';
 import { AuthService } from '../../cors/services/auth.service';
+import { PatientInformationData, PatientIntformation } from './component/patient-intformation/patient-intformation';
 
 @Component({
   selector: 'app-appointments',
@@ -13,19 +20,30 @@ export class AppointmentsComponent implements OnInit {
   private appointmentsApi = inject(AppointmentService);
   private auth = inject(AuthService);
 
+  @ViewChild(PatientIntformation) patientInformationComponent ?: PatientIntformation;
+
+  patientInfovalid = false;
+  patientInfoData: PatientInformationData = {
+    name: '',
+    email: '',
+    phone: '',
+    dateOfBirth: '',
+    gender: '',
+    reason: '',
+  };
+  specialties: string[] = [];
+  filterSpecialty: DoctorOption[] = [];
+  selectedSpecialty = '';
   appointments: AppointmentItem[] = [];
   currentPage = 1;
   pageSize = 10;
   totalAppointments = 0;
   totalPages = 1;
   doctors: DoctorOption[] = [];
-  availableSlots: { time: string; available: boolean }[] = [];
+  availableSlots: TimeSlot[] = [];
   selectedDoctorId = '';
   selectedDate: Date | null = null;
-  calendarOpen = false;
-  calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  readonly weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  readonly monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+
   selectedTime = '';
   reason = '';
   searchTerm = '';
@@ -35,9 +53,13 @@ export class AppointmentsComponent implements OnInit {
   submitting = false;
   availabilityLoading = false;
   doctorsLoading = false;
+  doctorsError = '';
+  availabilityError = '';
   busyAppointmentId = '';
   errorMessage = '';
   successMessage = '';
+  // Ngăn response cũ ghi đè dữ liệu mới
+  private availabilityRequestId = 0;
 
   get isAdmin(): boolean {
     return this.auth.getCurrentUser()?.role === 'admin';
@@ -46,70 +68,98 @@ export class AppointmentsComponent implements OnInit {
     return this.auth.getCurrentUser()?.role === 'doctor';
   }
 
-  get pendingCount(): number { return this.appointments.filter((item) => item.status === 'pending').length; }
-  get confirmedCount(): number { return this.appointments.filter((item) => item.status === 'confirmed').length; }
-  get completedCount(): number { return this.appointments.filter((item) => item.status === 'completed').length; }
-  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
-  get calendarCells(): Date[] {
-    const firstDay = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth(), 1).getDay();
-    const offset = (firstDay + 6) % 7;
-    return Array.from({ length: 42 }, (_, index) => new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth(), index - offset + 1));
+  get pendingCount(): number {
+    return this.appointments.filter((item) => item.status === 'pending').length;
+  }
+  get confirmedCount(): number {
+    return this.appointments.filter((item) => item.status === 'confirmed').length;
+  }
+  get completedCount(): number {
+    return this.appointments.filter((item) => item.status === 'completed').length;
+  }
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index + 1);
   }
   get selectedDateLabel(): string {
-    return this.selectedDate ? `${String(this.selectedDate.getDate()).padStart(2, '0')}/${String(this.selectedDate.getMonth() + 1).padStart(2, '0')}/${this.selectedDate.getFullYear()}` : '';
-  }
-
-  changeCalendarMonth(offset: number): void {
-    this.calendarMonth = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth() + offset, 1);
-  }
-
-  changeCalendarYear(offset: number): void {
-    this.calendarMonth = new Date(this.calendarMonth.getFullYear() + offset, this.calendarMonth.getMonth(), 1);
-  }
-
-  isCurrentCalendarMonth(date: Date): boolean {
-    return date.getMonth() === this.calendarMonth.getMonth();
-  }
-
-  selectCalendarDate(date: Date): void {
-    if (this.disablePastDates(date)) return;
-    this.selectedDate = date;
-    this.calendarOpen = false;
-    this.onDoctorOrDateChanged();
-  }
-
-  selectToday(): void {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    this.selectCalendarDate(today);
-  }
-
-  isSelectedCalendarDate(date: Date): boolean {
-    return !!this.selectedDate && this.localDateString(date) === this.localDateString(this.selectedDate);
+    return this.selectedDate
+      ? `${String(this.selectedDate.getDate()).padStart(2, '0')}/${String(this.selectedDate.getMonth() + 1).padStart(2, '0')}/${this.selectedDate.getFullYear()}`
+      : '';
   }
 
   ngOnInit(): void {
     this.loadAppointments();
-    if (!this.isAdmin) this.loadDoctors();
+    if (!this.isAdmin && !this.isDoctor) {
+      this.loadDoctors();
+    }
+    const user = this.auth.getCurrentUser();
+    this.patientInfoData = {
+      ...this.patientInfoData,
+      name: user?.name || '',
+      email: user?.email || '',
+    };
+  }
+  onPatientInfoChanged(data: PatientInformationData): void {
+    this.patientInfoData = data;
+    this.reason = data.reason;
+  }
+
+  onPatientInfoValidityChanged(valid: boolean): void {
+    this.patientInfovalid = valid;
+  }
+  private loadDoctors(): void {
+    this.doctorsLoading = true;
+    this.doctorsError = '';
+
+    this.appointmentsApi.getDoctors().subscribe({
+      next: (response) => {
+        console.log('GET DOCTORS RESPONSE:', response);
+        console.log('DOCTORS DATA:', response.data);
+
+        this.doctors = response.data || [];
+
+        this.specialties = [
+          ...new Set(
+            this.doctors
+              .map((doctor) => doctor.specialty?.trim())
+              .filter((specialty): specialty is string => !!specialty),
+          ),
+        ];
+        this.doctorsLoading = false;
+      },
+      error: (error) => {
+        this.doctorsError = error?.error?.message || 'Không thể tải danh sách bác sĩ.';
+        this.doctorsLoading = false;
+      },
+    });
   }
 
   loadAppointments(): void {
     this.loading = true;
     this.errorMessage = '';
-    this.appointmentsApi.getAppointments(this.currentPage, this.pageSize, this.searchTerm, this.statusFilter, this.dateFilter ? this.localDateString(this.dateFilter) : '').subscribe({
-      next: (response) => {
-        this.appointments = response.data || [];
-        this.totalAppointments = response.pagination?.total ?? this.appointments.length;
-        this.totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        this.loading = false;
-      },
-      error: (error) => {
-        this.errorMessage = error?.name === 'TimeoutError'
-          ? 'Máy chủ phản hồi quá lâu. Vui lòng thử tải lại.'
-          : error?.error?.message || 'Không thể tải lịch khám. Kiểm tra kết nối máy chủ và đăng nhập.';
-        this.loading = false;
-      },
-    });
+    this.appointmentsApi
+      .getAppointments(
+        this.currentPage,
+        this.pageSize,
+        this.searchTerm,
+        this.statusFilter,
+        this.dateFilter ? this.localDateString(this.dateFilter) : '',
+      )
+      .subscribe({
+        next: (response) => {
+          this.appointments = response.data || [];
+          this.totalAppointments = response.pagination?.total ?? this.appointments.length;
+          this.totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+          this.loading = false;
+        },
+        error: (error) => {
+          this.errorMessage =
+            error?.name === 'TimeoutError'
+              ? 'Máy chủ phản hồi quá lâu. Vui lòng thử tải lại.'
+              : error?.error?.message ||
+                'Không thể tải lịch khám. Kiểm tra kết nối máy chủ và đăng nhập.';
+          this.loading = false;
+        },
+      });
   }
 
   onSearchChanged(value: string): void {
@@ -139,71 +189,147 @@ export class AppointmentsComponent implements OnInit {
     this.loadAppointments();
   }
 
-  private loadDoctors(): void {
-    this.doctorsLoading = true;
-    this.appointmentsApi.getDoctors().subscribe({
-      next: (response) => { this.doctors = response.data || []; this.doctorsLoading = false; },
-      error: (error) => {
-        this.errorMessage = error?.error?.message || 'Không thể tải danh sách bác sĩ. Kiểm tra kết nối máy chủ.';
-        this.doctorsLoading = false;
-      },
-    });
+  onSpecialtyChanged(specialty: string) {
+    this.selectedSpecialty = specialty;
+    this.filterSpecialty = this.doctors.filter((doctor) => doctor.specialty?.trim() === specialty);
+    this.selectedDoctorId = '';
+    this.selectedDate = null;
+    this.selectedTime = '';
+    this.availableSlots = [];
+    this.availabilityError = '';
+    this.availabilityLoading = false;
+    this.availabilityRequestId++;
+  }
+
+  onDoctorChanged(doctorId: string): void {
+    this.selectedDoctorId = doctorId;
+    // Bác sĩ thay đổi thì reset ngày và giờ
+    this.selectedDate = null;
+    this.selectedTime = '';
+    this.availableSlots = [];
+    this.availabilityError = '';
+    this.availabilityLoading = false;
+    // Không sử dụng kết quả tải giờ của bác sĩ cũ
+    this.availabilityRequestId++;
+  }
+  onBookingDateChanged(date: Date | null): void {
+    this.selectedDate = date;
+    this.selectedTime = '';
+    this.availableSlots = [];
+    this.availabilityError = '';
+    if (!this.selectedDoctorId || !date) {
+      this.availabilityRequestId++;
+      this.availabilityLoading = false;
+      return;
+    }
+    this.onDoctorOrDateChanged();
   }
 
   onDoctorOrDateChanged(): void {
+    if (!this.selectedDoctorId || !this.selectedDate) {
+      return;
+    }
+    const doctorId = this.selectedDoctorId;
+    const date = this.localDateString(this.selectedDate);
+
+    const requestId = ++this.availabilityRequestId;
+
+    this.availabilityLoading = true;
+    this.availabilityError = '';
     this.availableSlots = [];
     this.selectedTime = '';
-    this.errorMessage = '';
-    if (!this.selectedDoctorId || !this.selectedDate) return;
-    this.availabilityLoading = true;
-    this.appointmentsApi.getAvailability(this.selectedDoctorId, this.localDateString(this.selectedDate)).subscribe({
-      next: (response) => { this.availableSlots = response.data || []; this.availabilityLoading = false; },
+
+    this.appointmentsApi.getAvailability(doctorId, date).subscribe({
+      next: (response) => {
+        if (requestId !== this.availabilityRequestId) return;
+
+        this.availableSlots = (response.data || []).filter((slot) => slot.available);
+
+        this.availabilityLoading = false;
+      },
       error: (error) => {
-        this.errorMessage = error?.error?.message || (error?.name === 'TimeoutError' ? 'Máy chủ phản hồi quá lâu khi tải giờ khám.' : 'Không thể tải giờ khám.');
+        if (requestId !== this.availabilityRequestId) return;
+        this.availabilityError =
+          error?.name === 'TimeoutError'
+            ? 'Máy chủ phản hồi quá lâu khi tải giờ khám.'
+            : error?.error?.message || 'Không thể tải giờ khám.';
+
         this.availabilityLoading = false;
       },
     });
   }
 
   bookAppointment(): void {
+    if (!this.patientInfovalid) {
+      this.patientInformationComponent?.markAllAsTouched();
+      this.errorMessage = 'Vui lòng kiểm tra và điền đầy đủ thông tin bệnh nhân.';
+      return;
+    }
+    if (this.submitting) {
+      return;
+    }
     this.errorMessage = '';
     this.successMessage = '';
-    if (!this.selectedDoctorId || !this.selectedDate || !this.selectedTime) {
-      this.errorMessage = 'Vui lòng chọn bác sĩ, ngày và giờ khám.';
+    if (
+      !this.selectedSpecialty ||
+      !this.selectedDoctorId ||
+      !this.selectedDate ||
+      !this.selectedTime
+    ) {
+      this.errorMessage = 'Vui lòng chọn đầy đủ chuyên khoa , bác sĩ, ngày và giờ khám.';
+      return;
+    }
+    const selectedSlot = this.availableSlots.find(
+      (slot) => slot.time === this.selectedTime && slot.available,
+    );
+    if (!selectedSlot || this.availabilityLoading) {
+      this.errorMessage = 'Khung giờ đã chọn không còn khả dụng.';
       return;
     }
     this.submitting = true;
-    this.appointmentsApi.createAppointment({
-      doctorId: this.selectedDoctorId,
-      date: this.localDateString(this.selectedDate),
-      time: this.selectedTime,
-      reason: this.reason.trim(),
-    }).subscribe({
-      next: (response) => {
-        this.successMessage = response.message || 'Đặt lịch khám thành công.';
-        this.selectedDoctorId = '';
-        this.selectedDate = null;
-        this.selectedTime = '';
-        this.availableSlots = [];
-        this.reason = '';
-        this.submitting = false;
-        this.currentPage = 1;
-        this.loadAppointments();
-      },
-      error: (error) => {
-        this.errorMessage = error?.error?.message || 'Không thể đặt lịch khám.';
-        this.submitting = false;
-        if (error?.status === 409) this.onDoctorOrDateChanged();
-      },
-    });
+    this.appointmentsApi
+      .createAppointment({
+        doctorId: this.selectedDoctorId,
+        date: this.localDateString(this.selectedDate),
+        time: this.selectedTime,
+        reason: this.patientInfoData.reason.trim(),
+      })
+      .subscribe({
+        next: (response) => {
+          this.successMessage = response.message || 'Đặt lịch khám thành công.';
+          this.selectedSpecialty = '';
+          this.filterSpecialty = [];
+          this.selectedDoctorId = '';
+          this.selectedDate = null;
+          this.selectedTime = '';
+          this.availableSlots = [];
+          this.availabilityError = '';
+          this.availabilityLoading = false;
+          this.reason = '';
+          this.submitting = false;
+          this.currentPage = 1;
+          this.loadAppointments();
+        },
+        error: (error) => {
+          this.errorMessage = error?.error?.message || 'Không thể đặt lịch khám.';
+          this.submitting = false;
+          if (error?.status === 409) this.onDoctorOrDateChanged();
+        },
+      });
   }
 
   cancelAppointment(item: AppointmentItem): void {
     if (this.busyAppointmentId || !window.confirm('Bạn muốn hủy lịch khám này?')) return;
     this.busyAppointmentId = item._id;
     this.appointmentsApi.cancelAppointment(item._id).subscribe({
-      next: () => { this.busyAppointmentId = ''; this.loadAppointments(); },
-      error: (error) => { this.errorMessage = error?.error?.message || 'Không thể hủy lịch khám.'; this.busyAppointmentId = ''; },
+      next: () => {
+        this.busyAppointmentId = '';
+        this.loadAppointments();
+      },
+      error: (error) => {
+        this.errorMessage = error?.error?.message || 'Không thể hủy lịch khám.';
+        this.busyAppointmentId = '';
+      },
     });
   }
 
@@ -211,20 +337,26 @@ export class AppointmentsComponent implements OnInit {
     if (this.busyAppointmentId) return;
     this.busyAppointmentId = item._id;
     this.appointmentsApi.updateStatus(item._id, status).subscribe({
-      next: () => { this.busyAppointmentId = ''; this.loadAppointments(); },
-      error: (error) => { this.errorMessage = error?.error?.message || 'Không thể cập nhật lịch khám.'; this.busyAppointmentId = ''; },
+      next: () => {
+        this.busyAppointmentId = '';
+        this.loadAppointments();
+      },
+      error: (error) => {
+        this.errorMessage = error?.error?.message || 'Không thể cập nhật lịch khám.';
+        this.busyAppointmentId = '';
+      },
     });
   }
 
   statusLabel(status: AppointmentStatus): string {
-    return ({
+    return {
       pending: 'Chờ xác nhận',
       confirmed: 'Đã xác nhận',
       checked_in: 'Bệnh nhân đã đến',
       cancelled: 'Đã hủy',
       completed: 'Hoàn tất',
       no_show: 'Vắng mặt',
-    })[status];
+    }[status];
   }
 
   disablePastDates = (date: Date): boolean =>

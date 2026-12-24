@@ -2,6 +2,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 
+export interface TimeSlot {
+  time : string,
+  available : boolean,
+}
 export type AppointmentStatus =
   'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'no_show';
 
@@ -55,11 +59,14 @@ export class AppointmentService {
   getAvailability(
     doctorId: string,
     date: string,
-  ): Observable<ApiResponse<{ time: string; available: boolean }[]>> {
+  ): Observable<ApiResponse<TimeSlot[]>> {
     return this.http
-      .get<ApiResponse<{ time: string; available: boolean }[]>>(
+      .get<ApiResponse<TimeSlot[]>>(
         `${this.apiUrl}/appointments/availability`,
-        { params: { doctorId, date } },
+        { 
+          params: { doctorId, date },
+          ...this.authOptions(), 
+        },
       )
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }

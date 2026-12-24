@@ -1,1 +1,50 @@
-<p>date-select works!</p>
+<div class="calendar-picker">
+    <button class="calendar-input" type="button" [disabled]="disabled || loading" (click)="calendarOpen = !calendarOpen"
+        aria-label="Chọn ngày khám">
+        {{ selectedDateLabel || 'Chọn ngày khám' }}
+        <span aria-hidden="true">▦</span>
+    </button>
+
+    @if (calendarOpen) {
+    <div class="calendar-popup" role="dialog" aria-label="Lịch chọn ngày">
+        <div class="calendar-heading">
+            <button type="button" (click)="changeCalendarYear(-1)" aria-label="Năm trước">
+                «
+            </button>
+
+            <button type="button" (click)="changeCalendarMonth(-1)" aria-label="Tháng trước">
+                ‹
+            </button>
+            <strong>
+                {{ monthNames[calendarMonth.getMonth()] }}
+                {{ calendarMonth.getFullYear() }}
+            </strong>
+
+            <button type="button" (click)="changeCalendarMonth(1)" aria-label="Tháng sau">
+                ›
+            </button>
+            <button type="button" (click)="changeCalendarYear(1)" aria-label="Năm sau">
+                »
+            </button>
+        </div>
+
+        <div class="calendar-grid">
+            @for (day of weekDays; track day) {
+            <span class="calendar-weekday">{{ day }}</span>
+            }
+
+            @for (date of calendarCells; track $index) {
+            <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)"
+                [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
+                (click)="selectCalendarDate(date)">
+                {{ date.getDate() }}
+            </button>
+            }
+        </div>
+
+        <button class="calendar-today" type="button" [disabled]="disabled || loading" (click)="selectToday()">
+            Hôm nay
+        </button>
+    </div>
+    }
+</div>

@@ -175,89 +175,58 @@
       @if (successMessage) {
       <div class="message success">{{ successMessage }}</div>
       }
+
       <form nz-form nzLayout="vertical" (ngSubmit)="bookAppointment()">
+        <nz-form-item>
+          <nz-form-label nzRequired>Chuyên khoa</nz-form-label>
+          <nz-form-control>
+            <app-specialty-select [specialties]="specialties" [value]="selectedSpecialty" [loading]="doctorsLoading"
+              [error]="doctorsError" (valueChange)="onSpecialtyChanged($event)" />
+          </nz-form-control>
+        </nz-form-item>
+
         <nz-form-item>
           <nz-form-label nzRequired>Bác sĩ</nz-form-label>
           <nz-form-control>
-            <nz-select name="doctor" nzPlaceHolder="Chọn bác sĩ" [(ngModel)]="selectedDoctorId"
-              (ngModelChange)="onDoctorOrDateChanged()">
-              @for (doctor of doctors; track doctor.id) {
-              <nz-option [nzValue]="doctor.id" [nzLabel]="doctor.name + ' · ' + doctor.specialty"></nz-option>
-              }
-            </nz-select>
+            <app-doctor-select [doctors]="filterSpecialty" [value]="selectedDoctorId" [loading]="doctorsLoading"
+              [disabled]="!selectedSpecialty" [error]="doctorsError" (valueChange)="onDoctorChanged($event)" />
           </nz-form-control>
         </nz-form-item>
-        @if (doctors.length === 0) {
-        <p class="form-hint">
-          <span *ngIf="!doctorsLoading">Chưa có bác sĩ khả dụng.</span>
-        </p>
-        }
+
         <nz-form-item>
           <nz-form-label nzRequired>Ngày khám</nz-form-label>
           <nz-form-control>
-            <div class="calendar-picker">
-              <button class="calendar-input" type="button" (click)="calendarOpen = !calendarOpen"
-                aria-label="Chọn ngày khám">
-                {{ selectedDateLabel || 'Chọn ngày khám' }} <span aria-hidden="true">▦</span>
-              </button>
-              @if (calendarOpen) {
-              <div class="calendar-popup" role="dialog" aria-label="Lịch chọn ngày">
-                <div class="calendar-heading">
-                  <button type="button" (click)="changeCalendarYear(-1)" aria-label="Năm trước">
-                    «
-                  </button>
-                  <button type="button" (click)="changeCalendarMonth(-1)" aria-label="Tháng trước">
-                    ‹
-                  </button>
-                  <strong>{{ monthNames[calendarMonth.getMonth()] }}
-                    {{ calendarMonth.getFullYear() }}</strong>
-                  <button type="button" (click)="changeCalendarMonth(1)" aria-label="Tháng sau">
-                    ›
-                  </button>
-                  <button type="button" (click)="changeCalendarYear(1)" aria-label="Năm sau">
-                    »
-                  </button>
-                </div>
-                <div class="calendar-grid">
-                  @for (day of weekDays; track day) {
-                  <span class="calendar-weekday">{{ day }}</span>
-                  }
-                  @for (date of calendarCells; track $index) {
-                  <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)"
-                    [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
-                    (click)="selectCalendarDate(date)">
-                    {{ date.getDate() }}
-                  </button>
-                  }
-                </div>
-                <button class="calendar-today" type="button" (click)="selectToday()">
-                  Hôm nay
-                </button>
-              </div>
-              }
-            </div>
+            <app-date-select [value]="selectedDate" [disabled]="!selectedDoctorId" [loading]="availabilityLoading"
+              (valueChange)="onBookingDateChanged($event)" />
           </nz-form-control>
         </nz-form-item>
-        <fieldset class="slot-picker">
-          <legend>Giờ khám</legend>
-          @if (!selectedDoctorId || !selectedDate) {
-          <p class="form-hint">Chọn bác sĩ và ngày để xem giờ còn trống.</p>
-          }
-          @for (slot of availableSlots; track slot.time) {
-          <button type="button" class="slot" [class.selected]="selectedTime === slot.time" [disabled]="!slot.available"
-            (click)="selectedTime = slot.time">
-            {{ slot.time }}
-          </button>
-          } @empty {
-          @if (selectedDoctorId && selectedDate) {
-          <p class="form-hint">Không có giờ trống trong ngày này.</p>
-          }
-          }
-        </fieldset>
-        <nz-form-item><nz-form-label>Lý do khám</nz-form-label><nz-form-control>
-            <textarea nz-input name="reason" rows="3" maxlength="1000" [(ngModel)]="reason"
-              placeholder="Mô tả ngắn tình trạng cần khám (không bắt buộc)"></textarea></nz-form-control></nz-form-item>
-        <button class="primary-button submit-button" type="submit" [disabled]="submitting">
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Khung giờ khám</nz-form-label>
+          <nz-form-control>
+            <app-time-slot-select [slots]="availableSlots" [value]="selectedTime" [loading]="availabilityLoading"
+              [disabled]="!selectedDoctorId || !selectedDate" [error]="availabilityError"
+              (valueChange)="selectedTime = $event" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Lý do khám</nz-form-label>
+          <nz-form-control>
+            <app-patient-intformation [initialData]="patientInfoData" (valueChange)="onPatientInfoChanged($event)"
+              (validityChange)="onPatientInfoValidityChanged($event)" />
+          </nz-form-control>
+        </nz-form-item>
+        <button class="primary-button submit-button" type="submit" [disabled]="
+              submitting ||
+              doctorsLoading ||
+              availabilityLoading ||
+              !selectedSpecialty ||
+              !selectedDoctorId ||
+              !selectedDate ||
+              !selectedTime || 
+              !patientInfovalid
+            ">
           {{ submitting ? 'Đang gửi…' : 'Xác nhận đặt lịch' }}
         </button>
       </form>
@@ -309,9 +278,7 @@
         <div class="empty-state">
           <span class="empty-icon">▦</span><strong *ngIf="!loading">Bạn chưa có lịch khám</strong>
           <p>
-            {{
-            'Lịch hẹn mới sẽ xuất hiện tại đây.'
-            }}
+            {{ 'Lịch hẹn mới sẽ xuất hiện tại đây.' }}
           </p>
         </div>
         }

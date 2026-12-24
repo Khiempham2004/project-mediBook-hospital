@@ -1,1 +1,129 @@
-<p>patient-intformation works!</p>
+<div class="patient-information">
+    <div class="form-heading">
+        <h3>Thông tin bệnh nhân</h3>
+        <p>Vui lòng cung cấp thông tin để hoàn tất đăng ký khám.</p>
+    </div>
+
+    <div class="patient-form" [formGroup]="form">
+        <nz-form-item>
+            <nz-form-label nzRequired>Họ và tên</nz-form-label>
+            <nz-form-control [nzErrorTip]="nameError">
+                <input nz-input formControlName="name" placeholder="Nhập họ và tên bệnh nhân" maxlength="100" />
+                <ng-template #nameError>
+                    {{ getError('name') }}
+                </ng-template>
+            </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+            <nz-form-label nzRequired>Email</nz-form-label>
+            <nz-form-control [nzErrorTip]="emailError">
+                <input nz-input type="email" formControlName="email" placeholder="example@gmail.com" />
+                <ng-template #emailError>
+                    {{ getError('email') }}
+                </ng-template>
+            </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+            <nz-form-label nzRequired>Số điện thoại</nz-form-label>
+            <nz-form-control [nzErrorTip]="phoneError">
+                <input nz-input type="tel" formControlName="phone" placeholder="Nhập số điện thoại" />
+                <ng-template #phoneError>
+                    {{ getError('phone') }}
+                </ng-template>
+            </nz-form-control>
+        </nz-form-item>
+
+        <div class="form-row">
+            <nz-form-item>
+                <nz-form-label nzRequired>Ngày sinh</nz-form-label>
+                <nz-form-control >
+                    <div class="calendar-picker">
+                        <button class="calendar-input" type="button" [disabled]="disabled || loading"
+                            (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám">
+                            {{ selectedDateLabel || 'Chọn ngày khám' }}
+                            <span aria-hidden="true">▦</span>
+                        </button>
+
+                        @if (calendarOpen) {
+                        <div class="calendar-popup" role="dialog" aria-label="Lịch chọn ngày">
+                            <div class="calendar-heading">
+                                <button type="button" (click)="changeCalendarYear(-1)" aria-label="Năm trước">
+                                    «
+                                </button>
+
+                                <button type="button" (click)="changeCalendarMonth(-1)" aria-label="Tháng trước">
+                                    ‹
+                                </button>
+                                <strong>
+                                    {{ monthNames[calendarMonth.getMonth()] }}
+                                    {{ calendarMonth.getFullYear() }}
+                                </strong>
+
+                                <button type="button" (click)="changeCalendarMonth(1)" aria-label="Tháng sau">
+                                    ›
+                                </button>
+                                <button type="button" (click)="changeCalendarYear(1)" aria-label="Năm sau">
+                                    »
+                                </button>
+                            </div>
+
+                            <div class="calendar-grid">
+                                @for (day of weekDays; track day) {
+                                <span class="calendar-weekday">{{ day }}</span>
+                                }
+
+                                @for (date of calendarCells; track $index) {
+                                <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)"
+                                    [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
+                                    (click)="selectCalendarDate(date)">
+                                    {{ date.getDate() }}
+                                </button>
+                                }
+                            </div>
+                            <button class="calendar-today" type="button" [disabled]="disabled || loading"
+                                (click)="selectToday()">
+                                Hôm nay
+                            </button>
+                        </div>
+                        }
+                    </div>
+                </nz-form-control>
+            </nz-form-item>
+
+            <nz-form-item>
+                <nz-form-label nzRequired>Giới tính</nz-form-label>
+                <nz-form-control [nzErrorTip]="genderError">
+                    <nz-select formControlName="gender" nzPlaceHolder="Chọn giới tính">
+                        <nz-option nzValue="male" nzLabel="Nam"></nz-option>
+                        <nz-option nzValue="female" nzLabel="Nữ"></nz-option>
+                        <nz-option nzValue="other" nzLabel="Khác"></nz-option>
+                    </nz-select>
+
+                    <ng-template #genderError>
+                        Vui lòng chọn giới tính.
+                    </ng-template>
+                </nz-form-control>
+            </nz-form-item>
+
+        </div>
+
+        <!-- Lý do khám -->
+        <nz-form-item>
+            <nz-form-label>Lý do khám</nz-form-label>
+            <nz-form-control [nzErrorTip]="reasonError">
+                <textarea nz-input formControlName="reason" rows="4" maxlength="1000"
+                    placeholder="Mô tả triệu chứng hoặc lý do bạn muốn khám..."></textarea>
+
+                <div class="character-count">
+                    {{ form.controls.reason.value.length }}/1000
+                </div>
+
+                <ng-template #reasonError>
+                    {{ getError('reason') }}
+                </ng-template>
+            </nz-form-control>
+        </nz-form-item>
+
+    </div>
+</div>

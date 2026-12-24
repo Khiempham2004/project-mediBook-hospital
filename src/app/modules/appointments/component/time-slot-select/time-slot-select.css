@@ -1,0 +1,25 @@
+.slot-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.slot {
+    padding: 10px;
+    border: 1px solid #d9e0e8;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.slot:hover {
+    border-color: #1677ff;
+    color: #1677ff;
+}
+
+.slot.selected {
+    background: #1677ff;
+    color: white;
+    border-color: #1677ff;
+}

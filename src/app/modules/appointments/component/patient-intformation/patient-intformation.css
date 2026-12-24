@@ -1,0 +1,240 @@
+.patient-information {
+    width: 100%;
+}
+
+.form-heading {
+    margin-bottom: 24px;
+}
+
+.form-heading h3 {
+    margin: 0 0 6px;
+    color: #172554;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.form-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.patient-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.patient-form nz-form-item {
+    margin-bottom: 12px;
+}
+
+.patient-form nz-form-label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.patient-form input,
+.patient-form textarea {
+    border-radius: 8px;
+}
+
+.patient-form nz-select {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-row nz-form-item {
+    min-width: 0;
+}
+
+.character-count {
+    margin-top: 5px;
+    text-align: right;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+@media (max-width: 576px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+.patient-information {
+  width: 100%;
+  padding: 24px 28px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* Tiêu đề */
+.form-heading {
+  margin-bottom: 28px;
+}
+
+.form-heading h3 {
+  margin: 0 0 8px;
+  color: #1e2b50;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.form-heading p {
+  margin: 0;
+  color: #7b8494;
+  font-size: 15px;
+}
+
+/* Form */
+.patient-form {
+  width: 100%;
+}
+
+/* Khoảng cách giữa các trường */
+.patient-form ::ng-deep nz-form-item {
+  display: block;
+  margin-bottom: 20px;
+}
+
+/* Label */
+.patient-form ::ng-deep nz-form-label {
+  display: block;
+  padding: 0 0 8px;
+  text-align: left;
+}
+
+.patient-form ::ng-deep nz-form-label label {
+  height: auto;
+  color: #292929;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.patient-form ::ng-deep nz-form-label label::before {
+  color: #ff4d4f;
+}
+
+/* Input và textarea */
+.patient-form ::ng-deep input[nz-input],
+.patient-form ::ng-deep textarea[nz-input] {
+  width: 100%;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  color: #333;
+  font-size: 15px;
+  box-shadow: none;
+  transition: all 0.2s ease;
+}
+
+.patient-form ::ng-deep input[nz-input] {
+  height: 40px;
+  padding: 0 14px;
+}
+
+.patient-form ::ng-deep textarea[nz-input] {
+  min-height: 120px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+/* Placeholder */
+.patient-form ::ng-deep input::placeholder,
+.patient-form ::ng-deep textarea::placeholder {
+  color: #bfbfbf;
+}
+
+/* Focus */
+.patient-form ::ng-deep input[nz-input]:focus,
+.patient-form ::ng-deep textarea[nz-input]:focus {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
+}
+
+/* Select giới tính */
+.patient-form ::ng-deep nz-select {
+  display: block;
+  width: 100%;
+}
+
+.patient-form ::ng-deep nz-select .ant-select-selector {
+  height: 48px !important;
+  padding: 0 14px !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+}
+
+.patient-form ::ng-deep nz-select .ant-select-selection-placeholder,
+.patient-form ::ng-deep nz-select .ant-select-selection-item {
+  line-height: 46px !important;
+  font-size: 15px;
+}
+
+.patient-form ::ng-deep nz-select .ant-select-selection-placeholder {
+  color: #bfbfbf;
+}
+
+/* Select focus */
+.patient-form ::ng-deep nz-select.ant-select-focused .ant-select-selector {
+  border-color: #1677ff !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1) !important;
+}
+
+/* Hai trường ngày sinh và giới tính */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-row nz-form-item {
+  min-width: 0;
+}
+
+/* Lỗi validation */
+.patient-form ::ng-deep .ant-form-item-explain-error {
+  margin-top: 3px;
+  color: #ff4d4f;
+  font-size: 13px;
+}
+
+.patient-form ::ng-deep .ant-select-status-error .ant-select-selector {
+  border-color: #ff4d4f !important;
+}
+
+.patient-form ::ng-deep input.ng-invalid.ng-touched {
+  border-color: #ff4d4f;
+}
+
+/* Đếm ký tự */
+.character-count {
+  margin-top: 5px;
+  color: #8c96a5;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .patient-information {
+    padding: 18px 15px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-heading h3 {
+    font-size: 20px;
+  }
+}
