@@ -7,7 +7,9 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
-
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NZ_ICONS } from 'ng-zorro-antd/icon';
+import { EyeOutline, EyeInvisibleOutline } from '@ant-design/icons-angular/icons';
 @Component({
   imports: [
     ReactiveFormsModule,
@@ -16,6 +18,13 @@ import { NzInputModule } from 'ng-zorro-antd/input';
     NzButtonModule,
     NzCheckboxModule,
     RouterLink,
+    NzIconModule,
+  ],
+  providers: [
+    {
+      provide: NZ_ICONS,
+      useValue: [EyeOutline, EyeInvisibleOutline],
+    },
   ],
   selector: 'app-login',
   styleUrl: './login.css',

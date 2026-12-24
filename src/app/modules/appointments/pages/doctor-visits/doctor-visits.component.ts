@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   AppointmentItem,
@@ -9,7 +9,7 @@ import {
 
 @Component({
   standalone: true,
-  imports : [CommonModule,FormsModule],
+  imports: [CommonModule, FormsModule],
   selector: 'app-doctor-visits',
   templateUrl: './doctor-visits.component.html',
   styleUrl: './doctor-visits.component.css',
@@ -24,6 +24,16 @@ export class DoctorVisitsComponent implements OnInit {
   notice = '';
   form = this.emptyForm();
   today = this.localToday();
+
+  currentPage = 1;
+  currentPageSize = 10;
+  totalAppointment = 0;
+  totalPage = 0;
+  pageNumber: number[] = [];
+
+  searchItems = '';
+  statusFilter = '';
+  dateFilter: string | null = null;
 
   ngOnInit(): void {
     this.load();
@@ -46,22 +56,77 @@ export class DoctorVisitsComponent implements OnInit {
       treatmentPlan: '',
       conclusion: '',
       followUpDate: '',
-      prescriptions: [] as Array<{ name: string; strength: string; dosage: string; frequency: string; duration: string; instructions: string }>,
+      prescriptions: [] as Array<{
+        name: string;
+        strength: string;
+        dosage: string;
+        frequency: string;
+        duration: string;
+        instructions: string;
+      }>,
     };
   }
   load(): void {
     this.loading = true;
     this.error = '';
-    this.api.getAppointments(1, 100, '', '', this.today).subscribe({
-      next: (r) => {
-        this.appointments = r.data || [];
-        this.loading = false;
-      },
-      error: (e) => {
-        this.error = e?.error?.message || 'Không thể tải lịch khám.';
-        this.loading = false;
-      },
-    });
+    this.api
+      .getAppointments(
+        this.currentPage,
+        this.currentPageSize,
+        this.searchItems,
+        this.statusFilter,
+        this.dateFilter || '',
+      )
+      .subscribe({
+        next: (res) => {
+          this.appointments = res.data || [];
+          this.totalAppointment = res.pagination?.total || 0;
+          this.totalPage = res.pagination?.totalPages || 0;
+
+          this.pageNumber = Array.from({ length: this.totalPage }, (_, index) => index + 1);
+          this.loading = false;
+        },
+        error: (e) => {
+          this.error = e?.error?.message || 'Không thể tải lịch khám.';
+          this.loading = false;
+        },
+      });
+  }
+
+  private formatDate(value: string | Date) {
+    const date = new Date(value);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  onSearchChanged(value: string): void {
+    this.searchItems = value;
+    this.currentPage = 1;
+    this.load();
+  }
+
+  onStatusChanged(value: string): void {
+    this.statusFilter = value;
+    this.currentPage = 1;
+    this.load();
+  }
+
+  onDateChanged(value: Date | null): void {
+    this.dateFilter = value ? this.formatDate(value) : null;
+    this.currentPage = 1;
+    this.load();
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPage || page === this.currentPage || this.loading) {
+      return;
+    }
+
+    this.currentPage = page;
+    this.load();
   }
   start(item: AppointmentItem): void {
     this.busy = true;
@@ -105,20 +170,37 @@ export class DoctorVisitsComponent implements OnInit {
     this.selected = undefined;
   }
   addPrescription(): void {
-    this.form.prescriptions.push({ name: '', strength: '', dosage: '', frequency: '', duration: '', instructions: '' });
+    this.form.prescriptions.push({
+      name: '',
+      strength: '',
+      dosage: '',
+      frequency: '',
+      duration: '',
+      instructions: '',
+    });
   }
   removePrescription(index: number): void {
     this.form.prescriptions.splice(index, 1);
   }
   canMarkNoShow(item: AppointmentItem): boolean {
-    return item.status === 'confirmed' && new Date(`${item.date}T${item.time}:00+07:00`).getTime() <= Date.now();
+    return (
+      item.status === 'confirmed' &&
+      new Date(`${item.date}T${item.time}:00+07:00`).getTime() <= Date.now()
+    );
   }
   markNoShow(item: AppointmentItem): void {
     this.busy = true;
     this.error = '';
     this.api.updateStatus(item._id, 'no_show').subscribe({
-      next: () => { this.notice = 'Đã ghi nhận bệnh nhân vắng mặt.'; this.busy = false; this.load(); },
-      error: (e) => { this.error = e?.error?.message || 'Không thể ghi nhận vắng mặt.'; this.busy = false; },
+      next: () => {
+        this.notice = 'Đã ghi nhận bệnh nhân vắng mặt.';
+        this.busy = false;
+        this.load();
+      },
+      error: (e) => {
+        this.error = e?.error?.message || 'Không thể ghi nhận vắng mặt.';
+        this.busy = false;
+      },
     });
   }
   complete(): void {
@@ -166,4 +248,110 @@ export class DoctorVisitsComponent implements OnInit {
       no_show: 'Vắng mặt',
     }[status];
   }
+
+  calendarOpen = false;
+
+  monthNames = [
+    'Tháng 1',
+    'Tháng 2',
+    'Tháng 3',
+    'Tháng 4',
+    'Tháng 5',
+    'Tháng 6',
+    'Tháng 7',
+    'Tháng 8',
+    'Tháng 9',
+    'Tháng 10',
+    'Tháng 11',
+    'Tháng 12',
+  ];
+  weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  calendarMonth = new Date();
+
+  get selectedDateLabel(): string {
+    if (!this.dateFilter) {
+      return '';
+    }
+    const [year, month, day] = this.dateFilter.split('-');
+    return `${day}/${month}/${year}`;
+  }
+
+  get calendarCells(): Date[] {
+    const year = this.calendarMonth.getFullYear();
+    const month = this.calendarMonth.getMonth();
+
+    const firstDay = new Date(year, month, 1);
+    const startDay = (firstDay.getDay() + 6) % 7;
+
+    const startDate = new Date(year, month, 1 - startDay);
+
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(startDate);
+      date.setDate(startDate.getDate() + index);
+      return date;
+    });
+  }
+
+  changeCalendarMonth(amount: number): void {
+    this.calendarMonth = new Date(
+      this.calendarMonth.getFullYear(),
+      this.calendarMonth.getMonth() + amount,
+      1,
+    );
+  }
+
+  changeCalendarYear(amount: number): void {
+    this.calendarMonth = new Date(
+      this.calendarMonth.getFullYear() + amount,
+      this.calendarMonth.getMonth(),
+      1,
+    );
+  }
+
+  isCurrentCalendarMonth(date: Date): boolean {
+    return (
+      date.getMonth() === this.calendarMonth.getMonth() &&
+      date.getFullYear() === this.calendarMonth.getFullYear()
+    );
+  }
+
+  
+  isSelectedCalendarDate(date: Date): boolean {
+    return !!this.dateFilter && this.formatDate(date) === this.dateFilter;
+  }
+
+  disablePastDates(date: Date): boolean {
+   return this.loading;
+  }
+
+  selectCalendarDate(date: Date): void {
+    if (this.disablePastDates(date)) return;
+
+    this.dateFilter = this.formatDate(date);
+    this.currentPage = 1;
+    this.calendarOpen = false;
+    this.load();
+  }
+
+  selectToday(): void {
+    this.selectCalendarDate(new Date());
+  }
+
+  toggleCalendar(): void {
+    if (this.loading) return;
+
+    if (!this.calendarOpen) {
+      const date = this.dateFilter ? new Date(`${this.dateFilter}T00:00:00`) : new Date();
+
+      this.calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+    }
+
+    this.calendarOpen = !this.calendarOpen;
+  }
+
+  clearDateFilter(): void {
+  this.dateFilter = null;
+  this.currentPage = 1;
+  this.load();
+}
 }

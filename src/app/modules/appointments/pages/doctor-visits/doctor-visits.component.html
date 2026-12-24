@@ -1,11 +1,91 @@
 <main class="visits-page">
   <header class="page-head">
-    <div>
-      <span class="eyebrow">KHÁM BỆNH</span>
-      <h1>Lịch khám hôm nay</h1>
-      <p>{{ today }} · {{ appointments.length }} lịch hẹn</p>
+    <div class="heading-content">
+      <div>
+        <span class="eyebrow">BÁC SĨ · QUẢN LÝ LỊCH HẸN</span>
+        <h1>Lịch khám của tôi</h1>
+        <p>Quản lý và theo dõi các lịch hẹn khám bệnh.</p>
+      </div>
+
+      <button class="refresh" type="button" (click)="load()" [disabled]="loading">
+        ↻ Tải lại
+      </button>
     </div>
-    <button class="refresh" type="button" (click)="load()" [disabled]="loading">↻ Tải lại</button>
+
+    <section class="visit-filters">
+      <div class="filter-search">
+        <span>⌕</span>
+        <input type="search" placeholder="Tìm tên hoặc email bệnh nhân..." [ngModel]="searchItems"
+          (ngModelChange)="onSearchChanged($event)" />
+      </div>
+
+      <select [ngModel]="statusFilter" (ngModelChange)="onStatusChanged($event)">
+        <option value="">Tất cả trạng thái</option>
+        <option value="confirmed">Đã xác nhận</option>
+        <option value="checked_in">Đang khám</option>
+        <option value="completed">Hoàn tất</option>
+        <option value="cancelled">Đã hủy</option>
+        <option value="no_show">Vắng mặt</option>
+      </select>
+
+      <div class="calendar-picker">
+        <button class="calendar-input" type="button" [disabled]= "loading"
+          (click)="toggleCalendar()" aria-label="Chọn ngày khám">
+          {{ selectedDateLabel || 'Chọn ngày khám' }}
+          <span aria-hidden="true">▦</span>
+        </button>
+
+        @if (calendarOpen) {
+        <div class="calendar-popup" role="dialog" aria-label="Lịch chọn ngày">
+          <div class="calendar-heading">
+            <button type="button" (click)="changeCalendarYear(-1)" aria-label="Năm trước">
+              «
+            </button>
+            <button type="button" (click)="changeCalendarMonth(-1)" aria-label="Tháng trước">
+              ‹
+            </button>
+            <strong>
+              {{ monthNames[calendarMonth.getMonth()] }}
+              {{ calendarMonth.getFullYear() }}
+            </strong>
+
+            <button type="button" (click)="changeCalendarMonth(1)" aria-label="Tháng sau">
+              ›
+            </button>
+            <button type="button" (click)="changeCalendarYear(1)" aria-label="Năm sau">
+              »
+            </button>
+          </div>
+          <div class="calendar-grid">
+            @for (day of weekDays; track day) {
+            <span class="calendar-weekday">{{ day }}</span>
+            }
+            @for (date of calendarCells; track $index) {
+            <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)"
+              [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
+              (click)="selectCalendarDate(date)">
+              {{ date.getDate() }}
+            </button>
+            }
+          </div>
+          <div>
+            <button type="button" class="clear-date" (click)="clearDateFilter()" [disabled]="loading">
+              Xóa ngày
+            </button>
+            <button class="calendar-today" type="button" [disabled]="loading" (click)="selectToday()">
+              Hôm nay
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </section>
+
+
+    <div class="appointment-summary">
+      <span>Danh sách lịch hẹn</span>
+      <span class="total-count">{{ totalAppointment }} lịch hẹn</span>
+    </div>
   </header>
   @if (error) {
   <p class="message error" role="alert">{{ error }}</p>
@@ -60,6 +140,21 @@
     </div>
     }
   </section>
+  @if (totalPage > 1) {
+  <nav class="pagination" aria-label="Phân trang lịch khám">
+    <button type="button" [disabled]="currentPage === 1 || loading" (click)="goToPage(currentPage - 1)">
+      ← Trước
+    </button>
+    @for (page of pageNumber; track page) {
+    <button type="button" [class.current]="page === currentPage" [disabled]="loading" (click)="goToPage(page)">
+      {{ page }}
+    </button>
+    }
+    <button type="button" [disabled]="currentPage === totalPage || loading" (click)="goToPage(currentPage + 1)">
+      Sau →
+    </button>
+  </nav>
+  }
 </main>
 
 @if (selected) {
@@ -125,7 +220,7 @@
         <label>Lời dặn của bác sĩ<textarea name="conclusion" [(ngModel)]="form.conclusion" maxlength="10000"></textarea>
         </label>
         <label>Ngày tái khám<input type="date" name="followUpDate" [(ngModel)]="form.followUpDate" /></label>
-      </div> 
+      </div>
       @if (error) {
       <p class="message error" role="alert">{{ error }}</p>
       }
