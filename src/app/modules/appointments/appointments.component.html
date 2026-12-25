@@ -217,16 +217,7 @@
               (validityChange)="onPatientInfoValidityChanged($event)" />
           </nz-form-control>
         </nz-form-item>
-        <button class="primary-button submit-button" type="submit" [disabled]="
-              submitting ||
-              doctorsLoading ||
-              availabilityLoading ||
-              !selectedSpecialty ||
-              !selectedDoctorId ||
-              !selectedDate ||
-              !selectedTime || 
-              !patientInfovalid
-            ">
+        <button class="primary-button submit-button" type="submit" >
           {{ submitting ? 'Đang gửi…' : 'Xác nhận đặt lịch' }}
         </button>
       </form>

@@ -3,7 +3,13 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AppointmentItem, AppointmentService } from '../../cors/services/appointment.service';
-import { BankTransferInfo, Payment, PaymentStatus, PaymentsService } from '../../cors/services/payments.service';
+import {
+  BankTransferInfo,
+  BankTransferPayment,
+  Payment,
+  PaymentStatus,
+  PaymentsService,
+} from '../../cors/services/payments.service';
 
 @Component({
   selector: 'app-payments',
@@ -35,6 +41,8 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   momoReady = false;
   momoSetupMessage = '';
   bankInfo: BankTransferInfo | null = null;
+  activeBankTransfer: BankTransferPayment | null = null;
+
   get isAdmin() {
     return this.role === 'admin';
   }
@@ -45,14 +53,14 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     return this.role === 'doctor' || this.role === 'nurse';
   }
   get awaitingApproval() {
-    return this.payments.filter((p) => p.approvalStatus === 'awaiting_approval' && p.status === 'pending');
+    return this.payments.filter(
+      (p) => p.approvalStatus === 'awaiting_approval' && p.status === 'pending',
+    );
   }
   get payableAppointments() {
     const existing = new Set(this.payments.map((p) => p.appointment?._id).filter(Boolean));
     return this.appointments.filter(
-      (a) =>
-        !existing.has(a._id) &&
-        ['confirmed', 'checked_in', 'completed'].includes(a.status),
+      (a) => !existing.has(a._id) && ['confirmed', 'checked_in', 'completed'].includes(a.status),
     );
   }
   ngOnInit() {
@@ -72,20 +80,45 @@ export class PaymentsComponent implements OnInit, OnDestroy {
       },
       error: () => (this.momoSetupMessage = 'Không kết nối được API kiểm tra cấu hình MoMo.'),
     });
-    this.api.bankTransferInfo().subscribe({ next: (r) => (this.bankInfo = r.ready ? r.data : null) });
+    this.api
+      .bankTransferInfo()
+      .subscribe({ next: (r) => (this.bankInfo = r.ready ? r.data : null) });
     if (this.isBillingStaff) this.loadAppointments();
-    if (this.isAdmin || this.isPatient || this.role === 'doctor') this.staffPaymentPoll = setInterval(() => this.load(false), 5000);
+    if (this.isAdmin || this.isPatient || this.role === 'doctor')
+      this.staffPaymentPoll = setInterval(() => this.load(false), 5000);
   }
   ngOnDestroy() {
     if (this.paymentPoll) clearInterval(this.paymentPoll);
     if (this.staffPaymentPoll) clearInterval(this.staffPaymentPoll);
+  }
+
+  payByBank(payment: Payment) {
+    this.busy = payment._id;
+    this.error = '';
+
+    this.api.startBankTransfer(payment._id).subscribe({
+      next: (res) => {
+        this.activeBankTransfer = res.data;
+        this.busy = '';
+      },
+      error: (e) => {
+        this.error = e?.error?.message || 'Không thể tạo QR ngân hàng.';
+        this.busy = '';
+      },
+    });
+  }
+
+  closeBankModal() {
+    this.activeBankTransfer = null;
+    this.load();
   }
   loadAppointments() {
     this.appointmentsApi.getAppointments(1, 100).subscribe({
       next: (r) => {
         this.appointments = r.data || [];
         for (const a of this.appointments) {
-          if (this.consultationAmount[a._id] === undefined) this.consultationAmount[a._id] = Number(a.doctor.consultationFee) || 0;
+          if (this.consultationAmount[a._id] === undefined)
+            this.consultationAmount[a._id] = Number(a.doctor.consultationFee) || 0;
           if (this.medicationAmount[a._id] === undefined) this.medicationAmount[a._id] = 0;
         }
       },
@@ -96,25 +129,40 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     if (this.paymentsRequestInFlight) return;
     this.paymentsRequestInFlight = true;
     if (showLoading) this.loading = true;
-    this.api.list().pipe(finalize(() => {
-      this.paymentsRequestInFlight = false;
-      this.loading = false;
-    })).subscribe({
-      next: (r) => {
-        const previous = new Map(this.payments.map((p) => [p._id, p.status]));
-        const pendingEdits = new Map(this.payments.filter((p) => p.approvalStatus === 'awaiting_approval').map((p) => [p._id, { consultationAmount: p.consultationAmount, medicationAmount: p.medicationAmount }]));
-        this.payments = (r.data || []).map((p) => {
-          const edit = pendingEdits.get(p._id);
-          return edit && p.approvalStatus === 'awaiting_approval' ? { ...p, ...edit } : p;
-        });
-        const newlyPaid = this.payments.find((p) => previous.get(p._id) !== 'paid' && p.status === 'paid');
-        if (this.paymentsLoaded && newlyPaid && (this.isAdmin || this.role === 'doctor')) this.message = `MoMo đã xác nhận thanh toán ${this.money(newlyPaid.amount)} · ${newlyPaid.transactionCode}.`;
-        this.paymentsLoaded = true;
-      },
-      error: (e) => {
-        this.error = e?.error?.message || 'Không thể tải thanh toán.';
-      },
-    });
+    this.api
+      .list()
+      .pipe(
+        finalize(() => {
+          this.paymentsRequestInFlight = false;
+          this.loading = false;
+        }),
+      )
+      .subscribe({
+        next: (r) => {
+          const previous = new Map(this.payments.map((p) => [p._id, p.status]));
+          const pendingEdits = new Map(
+            this.payments
+              .filter((p) => p.approvalStatus === 'awaiting_approval')
+              .map((p) => [
+                p._id,
+                { consultationAmount: p.consultationAmount, medicationAmount: p.medicationAmount },
+              ]),
+          );
+          this.payments = (r.data || []).map((p) => {
+            const edit = pendingEdits.get(p._id);
+            return edit && p.approvalStatus === 'awaiting_approval' ? { ...p, ...edit } : p;
+          });
+          const newlyPaid = this.payments.find(
+            (p) => previous.get(p._id) !== 'paid' && p.status === 'paid',
+          );
+          if (this.paymentsLoaded && newlyPaid && (this.isAdmin || this.role === 'doctor'))
+            this.message = `MoMo đã xác nhận thanh toán ${this.money(newlyPaid.amount)} · ${newlyPaid.transactionCode}.`;
+          this.paymentsLoaded = true;
+        },
+        error: (e) => {
+          this.error = e?.error?.message || 'Không thể tải thanh toán.';
+        },
+      });
   }
   refresh() {
     this.load();
@@ -124,7 +172,11 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     this.busy = appointment._id;
     this.error = '';
     this.api
-      .createForAppointment(appointment._id, this.consultationAmount[appointment._id], this.medicationAmount[appointment._id])
+      .createForAppointment(
+        appointment._id,
+        this.consultationAmount[appointment._id],
+        this.medicationAmount[appointment._id],
+      )
       .subscribe({
         next: (r) => {
           this.busy = '';

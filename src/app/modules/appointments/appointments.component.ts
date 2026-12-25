@@ -7,7 +7,11 @@ import {
   TimeSlot,
 } from '../../cors/services/appointment.service';
 import { AuthService } from '../../cors/services/auth.service';
-import { PatientInformationData, PatientIntformation } from './component/patient-intformation/patient-intformation';
+import {
+  PatientInformationData,
+  PatientIntformation,
+} from './component/patient-intformation/patient-intformation';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-appointments',
@@ -20,7 +24,7 @@ export class AppointmentsComponent implements OnInit {
   private appointmentsApi = inject(AppointmentService);
   private auth = inject(AuthService);
 
-  @ViewChild(PatientIntformation) patientInformationComponent ?: PatientIntformation;
+  @ViewChild(PatientIntformation) patientInformationComponent?: PatientIntformation;
 
   patientInfovalid = false;
   patientInfoData: PatientInformationData = {
@@ -260,33 +264,43 @@ export class AppointmentsComponent implements OnInit {
   }
 
   bookAppointment(): void {
-    if (!this.patientInfovalid) {
-      this.patientInformationComponent?.markAllAsTouched();
-      this.errorMessage = 'Vui lòng kiểm tra và điền đầy đủ thông tin bệnh nhân.';
-      return;
-    }
-    if (this.submitting) {
-      return;
-    }
+    if (this.submitting) return;
+
     this.errorMessage = '';
     this.successMessage = '';
+
     if (
       !this.selectedSpecialty ||
       !this.selectedDoctorId ||
       !this.selectedDate ||
       !this.selectedTime
     ) {
-      this.errorMessage = 'Vui lòng chọn đầy đủ chuyên khoa , bác sĩ, ngày và giờ khám.';
+      this.errorMessage = 'Vui lòng chọn đầy đủ chuyên khoa, bác sĩ, ngày và giờ khám.';
       return;
     }
+
+    if (!this.patientInfovalid) {
+      this.patientInformationComponent?.markAllAsTouched();
+      this.errorMessage = 'Vui lòng kiểm tra và điền đầy đủ thông tin bệnh nhân.';
+      return;
+    }
+
+    if (this.availabilityLoading) {
+      this.errorMessage = 'Đang kiểm tra khung giờ khám. Vui lòng thử lại.';
+      return;
+    }
+
     const selectedSlot = this.availableSlots.find(
       (slot) => slot.time === this.selectedTime && slot.available,
     );
-    if (!selectedSlot || this.availabilityLoading) {
+
+    if (!selectedSlot) {
       this.errorMessage = 'Khung giờ đã chọn không còn khả dụng.';
       return;
     }
+
     this.submitting = true;
+
     this.appointmentsApi
       .createAppointment({
         doctorId: this.selectedDoctorId,
@@ -294,9 +308,16 @@ export class AppointmentsComponent implements OnInit {
         time: this.selectedTime,
         reason: this.patientInfoData.reason.trim(),
       })
+      .pipe(
+        finalize(() => {
+          this.submitting = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
-          this.successMessage = response.message || 'Đặt lịch khám thành công.';
+          this.successMessage =
+            response.message || 'Đặt lịch khám thành công. Vui lòng chờ admin xác nhận.';
+
           this.selectedSpecialty = '';
           this.filterSpecialty = [];
           this.selectedDoctorId = '';
@@ -306,14 +327,16 @@ export class AppointmentsComponent implements OnInit {
           this.availabilityError = '';
           this.availabilityLoading = false;
           this.reason = '';
-          this.submitting = false;
+
           this.currentPage = 1;
           this.loadAppointments();
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Không thể đặt lịch khám.';
-          this.submitting = false;
-          if (error?.status === 409) this.onDoctorOrDateChanged();
+
+          if (error?.status === 409) {
+            this.onDoctorOrDateChanged();
+          }
         },
       });
   }

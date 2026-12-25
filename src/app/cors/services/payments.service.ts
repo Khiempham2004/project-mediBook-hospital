@@ -25,7 +25,18 @@ export interface BankTransferInfo {
   bankName: string;
   accountNumber: string;
   accountName: string;
-  branch: string;
+  branch?: string;
+}
+
+export interface BankTransferPayment {
+  paymentId: string;
+  amount: number;
+  transactionCode: string;
+  qrDataURL: string;
+  transferContent: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
 }
 @Injectable({ providedIn: 'root' })
 export class PaymentsService {
@@ -37,10 +48,15 @@ export class PaymentsService {
     return this.cachedPayments;
   }
   momoStatus() {
-    return this.http.get<{ success: boolean; ready: boolean; missing: string[] }>(`${this.url}/momo/status`);
+    return this.http.get<{ success: boolean; ready: boolean; missing: string[] }>(
+      `${this.url}/momo/status`,
+    );
   }
   bankTransferInfo() {
-    return this.http.get<{ success: boolean; ready: boolean; data: BankTransferInfo }>(`${this.url}/bank-transfer/info`, this.options());
+    return this.http.get<{ success: boolean; ready: boolean; data: BankTransferInfo }>(
+      `${this.url}/bank-transfer/info`,
+      this.options(),
+    );
   }
   private options() {
     const token = localStorage.getItem('accessToken');
@@ -49,19 +65,23 @@ export class PaymentsService {
     };
   }
   list() {
-    return this.http
-      .get<{ success: boolean; data: Payment[] }>(this.url, this.options())
-      .pipe(
-        timeout({ first: 15000 }),
-        tap((response) => { this.cachedPayments = response.data || []; }),
-      );
+    return this.http.get<{ success: boolean; data: Payment[] }>(this.url, this.options()).pipe(
+      timeout({ first: 15000 }),
+      tap((response) => {
+        this.cachedPayments = response.data || [];
+      }),
+    );
   }
   get(id: string) {
     return this.http
       .get<{ success: boolean; data: Payment }>(`${this.url}/${id}`, this.options())
       .pipe(timeout({ first: 15000 }));
   }
-  createForAppointment(appointmentId: string, consultationAmount: number, medicationAmount: number) {
+  createForAppointment(
+    appointmentId: string,
+    consultationAmount: number,
+    medicationAmount: number,
+  ) {
     return this.http
       .post<{ success: boolean; data: Payment; message?: string }>(
         `${this.url}/appointments`,
@@ -71,11 +91,21 @@ export class PaymentsService {
       .pipe(timeout({ first: 45000 }));
   }
   approve(id: string, consultationAmount: number, medicationAmount: number) {
-    return this.http.patch<{ success: boolean; data: Payment }>(`${this.url}/${id}/approve`, { consultationAmount, medicationAmount }, this.options())
+    return this.http
+      .patch<{ success: boolean; data: Payment }>(
+        `${this.url}/${id}/approve`,
+        { consultationAmount, medicationAmount },
+        this.options(),
+      )
       .pipe(timeout({ first: 15000 }));
   }
   startMomo(id: string) {
-    return this.http.post<{ success: boolean; data: Payment; checkoutUrl: string; qrCodeUrl?: string }>(`${this.url}/${id}/momo`, {}, this.options())
+    return this.http
+      .post<{ success: boolean; data: Payment; checkoutUrl: string; qrCodeUrl?: string }>(
+        `${this.url}/${id}/momo`,
+        {},
+        this.options(),
+      )
       .pipe(timeout({ first: 45000 }));
   }
   updateStatus(id: string, status: Exclude<PaymentStatus, 'pending'>, notes = '') {
@@ -86,5 +116,12 @@ export class PaymentsService {
         this.options(),
       )
       .pipe(timeout({ first: 15000 }));
+  }
+
+  startBankTransfer(id: string) {
+    return this.http.post<{
+      success: boolean;
+      data: BankTransferPayment;
+    }>(`${this.url}/${id}/bank-transfer`, {});
   }
 }
