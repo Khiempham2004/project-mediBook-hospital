@@ -174,6 +174,7 @@
     gap: 12px;
     min-width: 0;
 }
+
 .nurse-assignment {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -186,8 +187,15 @@
     position: relative;
 }
 
-.assignment-title { grid-column: 1 / -1; }
-.nurse-picker { min-width: 0; position: relative; }
+.assignment-title {
+    grid-column: 1 / -1;
+}
+
+.nurse-picker {
+    min-width: 0;
+    position: relative;
+}
+
 .nurse-picker summary {
     box-sizing: border-box;
     width: 100%;
@@ -205,8 +213,17 @@
     white-space: nowrap;
     cursor: pointer;
 }
-.nurse-picker summary::-webkit-details-marker { display: none; }
-.nurse-picker summary::after { content: '⌄'; position: absolute; right: 11px; }
+
+.nurse-picker summary::-webkit-details-marker {
+    display: none;
+}
+
+.nurse-picker summary::after {
+    content: '⌄';
+    position: absolute;
+    right: 11px;
+}
+
 .nurse-options {
     position: absolute;
     z-index: 20;
@@ -221,9 +238,24 @@
     background: #fff;
     box-shadow: 0 12px 28px #17332d1c;
 }
-.nurse-options label { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 6px; cursor: pointer; }
-.nurse-options label:hover { background: #eff8f5; }
-.nurse-options input { accent-color: #147c65; }
+
+.nurse-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.nurse-options label:hover {
+    background: #eff8f5;
+}
+
+.nurse-options input {
+    accent-color: #147c65;
+}
+
 .secondary {
     min-height: 38px;
     padding: 8px 12px;
@@ -236,7 +268,11 @@
     font-weight: 700;
     cursor: pointer;
 }
-.secondary:disabled { opacity: .55; cursor: wait; }
+
+.secondary:disabled {
+    opacity: .55;
+    cursor: wait;
+}
 
 .primary {
     border: 0;
@@ -295,7 +331,9 @@
         grid-column: 2;
     }
 
-    .actions-panel { grid-column: 1 / -1; }
+    .actions-panel {
+        grid-column: 1 / -1;
+    }
 
     .filters {
         flex-wrap: wrap;
@@ -334,5 +372,39 @@
     .filters input {
         width: 100%;
         box-sizing: border-box;
+    }
+}
+
+.loading-state {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #e3ece8;
+    border-radius: 13px;
+    color: #31534b;
+}
+
+.loading-state p {
+    margin: 0;
+    color: #82938d;
+    font-size: 13px;
+}
+
+.loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dcece6;
+    border-top-color: #147c65;
+    border-radius: 50%;
+    animation: appointment-spin .7s linear infinite;
+}
+
+@keyframes appointment-spin {
+    to {
+        transform: rotate(360deg);
     }
 }

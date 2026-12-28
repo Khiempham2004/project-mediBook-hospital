@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   EventEmitter,
@@ -28,7 +29,7 @@ export interface PatientInformationData {
 })
 export class PatientIntformation implements OnInit, OnChanges {
   private destroyRef = inject(DestroyRef);
-
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() initialData: Partial<PatientInformationData> | null = null;
 
   @Output() valueChange = new EventEmitter<PatientInformationData>();
@@ -130,6 +131,29 @@ export class PatientIntformation implements OnInit, OnChanges {
   markAllAsTouched(): void {
     this.form.markAllAsTouched();
   }
+  resetForm(): void {
+    this.form.reset({
+      name: '',
+      email: '',
+      phone: '',
+      dateOfBirth: '',
+      gender: '',
+      reason: '',
+    });
+
+    // Reset trạng thái validate
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+
+    // Reset lịch ngày sinh
+    this.value = null;
+    this.calendarOpen = false;
+    this.calendarMonth = new Date();
+
+    // Cập nhật trạng thái cho component cha
+    this.valueChange.emit(this.form.getRawValue());
+    this.validityChange.emit(this.form.valid);
+  }
 
   @Input() value: Date | null = null;
   @Input() disabled = false;
@@ -216,19 +240,15 @@ export class PatientIntformation implements OnInit, OnChanges {
 
     const selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     this.value = selectedDate;
-    
+
     const fortmattedDate = [
       selectedDate.getFullYear(),
-      String(selectedDate.getMonth() + 1).padStart(2 , '0'),
-      String(selectedDate.getDate()).padStart(2, '0')
+      String(selectedDate.getMonth() + 1).padStart(2, '0'),
+      String(selectedDate.getDate()).padStart(2, '0'),
     ].join('-');
     this.form.controls.dateOfBirth.setValue(fortmattedDate);
     this.form.controls.dateOfBirth.markAsTouched();
-    this.calendarMonth = new Date(
-      selectedDate.getFullYear(),
-      selectedDate.getMonth(),
-      1
-    )
+    this.calendarMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
     this.calendarOpen = false;
   }
 

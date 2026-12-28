@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Prescription, PrescriptionItem } from '../../models/prescription.model';
 import { PrescriptionService } from '../../cors/services/prescription.service';
@@ -25,6 +25,7 @@ export class PrescriptionsComponent implements OnInit {
   creating = false;
   error = '';
   message = '';
+  private readonly cdr = inject(ChangeDetectorRef);
   get canPrescribe() {
     return this.role === 'doctor';
   }
@@ -36,10 +37,12 @@ export class PrescriptionsComponent implements OnInit {
   }
   load() {
     this.loading = true;
+    this.cdr.detectChanges();
     this.api.list().subscribe({
       next: (r) => {
         this.prescriptions = r.data || [];
         this.loading = false;
+        this.cdr.detectChanges(); 
       },
       error: (e) => {
         this.error = e?.error?.message || 'Không thể tải đơn thuốc.';

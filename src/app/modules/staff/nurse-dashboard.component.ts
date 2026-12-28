@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NursingService, NurseTask } from '../../cors/services/nursing.service';
 import { PrescriptionService } from '../../cors/services/prescription.service';
@@ -25,15 +25,18 @@ export class NurseDashboardComponent implements OnInit {
   prescribing?: NurseTask;
   prescriptionItems: PrescriptionItem[] = [this.newPrescriptionItem()];
   patientNotes = '';
+  private readonly cdr = inject(ChangeDetectorRef);
   ngOnInit() {
     this.load();
   }
   load() {
     this.loading = true;
+    this.cdr.detectChanges();
     this.api.getTasks().subscribe({
       next: (r) => {
         this.tasks = r.data || [];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (e) => {
         this.error = e?.error?.message || 'Không thể tải danh sách phân công.';

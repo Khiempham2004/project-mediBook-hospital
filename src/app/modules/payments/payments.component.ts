@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AppointmentItem, AppointmentService } from '../../cors/services/appointment.service';
@@ -19,6 +19,7 @@ import {
   styleUrl: './payments.component.css',
 })
 export class PaymentsComponent implements OnInit, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
   private api = inject(PaymentsService);
   private appointmentsApi = inject(AppointmentService);
   role =
@@ -77,6 +78,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
         this.momoSetupMessage = r.ready
           ? ''
           : `Chưa cấu hình MoMo. Backend còn thiếu: ${r.missing.join(', ')}.`;
+          this.cdr.detectChanges();
       },
       error: () => (this.momoSetupMessage = 'Không kết nối được API kiểm tra cấu hình MoMo.'),
     });
@@ -129,6 +131,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
     if (this.paymentsRequestInFlight) return;
     this.paymentsRequestInFlight = true;
     if (showLoading) this.loading = true;
+    this.cdr.detectChanges();
     this.api
       .list()
       .pipe(
@@ -158,6 +161,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
           if (this.paymentsLoaded && newlyPaid && (this.isAdmin || this.role === 'doctor'))
             this.message = `MoMo đã xác nhận thanh toán ${this.money(newlyPaid.amount)} · ${newlyPaid.transactionCode}.`;
           this.paymentsLoaded = true;
+          this.cdr.detectChanges();
         },
         error: (e) => {
           this.error = e?.error?.message || 'Không thể tải thanh toán.';

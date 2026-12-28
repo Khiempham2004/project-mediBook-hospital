@@ -5,7 +5,7 @@
       <h1>Quản lý lịch hẹn</h1>
       <p>Xem lịch bệnh nhân đã đặt và xác nhận trước ngày khám.</p>
     </div>
-    <button class="refresh" type="button" (click)="load()" [disabled]="loading">↻ Tải lại</button>
+    <button class="refresh" type="button" (click)="load()" >↻ Tải lại</button>
   </header>
   <section class="filters" aria-label="Lọc lịch hẹn">
     <label>Trạng thái
@@ -20,7 +20,7 @@
     </label>
     <label class="date-filter-label">Ngày khám
       <div class="calendar-filter">
-        <button type="button" class="calendar-trigger" (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám" [attr.aria-expanded]="calendarOpen">
+        <button type="button" class="calendar-trigger" (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám" >
           {{ date ? formatDate(date) : 'Chọn ngày khám' }} <span aria-hidden="true">▦</span>
         </button>
         @if (calendarOpen) {
@@ -65,7 +65,7 @@
       </div>
       <span [class]="'status ' + item.status">{{ statusLabel(item.status) }}</span>
       <div class="actions-panel">
-        <div *ngIf="nurses.length" class="nurse-assignment">
+        <div  class="nurse-assignment">
           <span class="assignment-title">Điều dưỡng hỗ trợ</span>
           <details class="nurse-picker">
             <summary>{{ selectedNurseNames(item).length ? selectedNurseNames(item).join(', ') : 'Chọn điều dưỡng' }}</summary>

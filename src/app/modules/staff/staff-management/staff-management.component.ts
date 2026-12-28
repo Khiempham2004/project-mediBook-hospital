@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { StaffService } from '../../../cors/services/staff.service';
 import { StaffUser } from '../../../models/staff.model';
@@ -12,6 +12,7 @@ import { StaffUser } from '../../../models/staff.model';
   styleUrl: './staff-management.component.css',
 })
 export class StaffManagementComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private api = inject(StaffService);
   staff: StaffUser[] = [];
   creating = false;
@@ -30,8 +31,12 @@ export class StaffManagementComponent implements OnInit {
   }
 
   load() {
+    this.cdr.detectChanges();
     this.api.list().subscribe({
-      next: (response) => (this.staff = response.data || []),
+      next: (response) => {
+        this.staff = response.data || [],
+        this.cdr.detectChanges();
+      },
       error: (error) => (this.error = error?.error?.message || 'Không thể tải nhân sự.'),
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { DoctorsService } from '../../cors/services/doctors.service';
 import { CreateDoctorPayload, Doctor } from '../../models/doctor.model';
@@ -27,6 +27,7 @@ export class DoctorsComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   form: CreateDoctorPayload = this.emptyForm();
+  private readonly cdr = inject(ChangeDetectorRef);
 
   get specialties(): string[] {
     return [...new Set(this.doctors.map((doctor) => doctor.specialty).filter(Boolean))].sort();
@@ -57,6 +58,7 @@ export class DoctorsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDoctors();
+    this.cdr.detectChanges();
   }
 
   loadDoctors(): void {
@@ -68,6 +70,7 @@ export class DoctorsComponent implements OnInit {
         this.totalDoctors = response.pagination?.total ?? this.doctors.length;
         this.totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         this.errorMessage = error?.error?.message || (error?.name === 'TimeoutError'

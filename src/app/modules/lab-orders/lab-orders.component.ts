@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppointmentItem, AppointmentService } from '../../cors/services/appointment.service';
 import { LabOrderService } from '../../cors/services/lab-order.service';
@@ -35,6 +35,7 @@ export class LabOrdersComponent implements OnInit {
     status: 'Pending' as LabOrderStatus,
   };
   readonly statuses: LabOrderStatus[] = ['Pending', 'InProgress', 'Completed', 'Cancelled'];
+  private readonly cdr = inject(ChangeDetectorRef);
   get isDoctor() {
     return this.role === 'doctor';
   }
@@ -58,10 +59,12 @@ export class LabOrdersComponent implements OnInit {
   load() {
     this.loading = true;
     this.error = '';
+    this.cdr.detectChanges();
     this.api.list().subscribe({
       next: (r) => {
         this.orders = r.data || [];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (e) => {
         this.error = e?.error?.message || 'Không thể tải danh sách xét nghiệm.';

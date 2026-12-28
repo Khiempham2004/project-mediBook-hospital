@@ -52,10 +52,11 @@
       </div>
     </div>
     <nav class="record-tabs">
-      <button type="button" [class.active]="section === 'visits'" (click)="section = 'visits'">
-        Lịch sử khám</button><button type="button" [class.active]="section === 'prescriptions'"
-        (click)="section = 'prescriptions'">
-        Đơn thuốc</button><button type="button" [class.active]="section === 'labs'" (click)="section = 'labs'">
+      <button type="button" [class.active]="section === 'visits'" (click)="handleVists()">Lịch sử khám</button>
+      <button type="button" [class.active]="section === 'prescriptions'" (click)="section = 'prescriptions'">
+        Đơn thuốc
+      </button>
+      <button type="button" [class.active]="section === 'labs'" (click)="section = 'labs'">
         Xét nghiệm & tài liệu
       </button>
     </nav>
@@ -104,9 +105,12 @@
     <article class="result-card">
       <h3>{{ rx.medicalRecord?.recordCode }} · {{ formatDate(rx.medicalRecord?.visitDate) }}</h3>
       <p>Bác sĩ {{ rx.doctor?.name }} · {{ rx.medicalRecord?.diagnosis }}</p>
-      <button type="button" class="text-button" (click)="togglePrescription(rx._id)">{{ expandedPrescription === rx._id ? 'Ẩn chi tiết' : 'Xem đơn thuốc' }}</button>
+      <button type="button" class="text-button" (click)="togglePrescription(rx._id)">{{ expandedPrescription === rx._id
+        ? 'Ẩn chi tiết' : 'Xem đơn thuốc' }}</button>
       @if (expandedPrescription === rx._id) {
-      <ul>@for (item of rx.items; track item._id || $index) {<li><strong>{{ item.name }}</strong> · {{ item.strength }} · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<small>{{ item.instructions }}</small></li>}</ul>
+      <ul>@for (item of rx.items; track item._id || $index) {<li><strong>{{ item.name }}</strong> · {{ item.strength }}
+          · {{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}<small>{{ item.instructions }}</small></li>}
+      </ul>
       @if (rx.patientNotes) {<p><strong>Ghi chú:</strong> {{ rx.patientNotes }}</p>}
       }
     </article>

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import {
   AppointmentItem,
   AppointmentService,
@@ -64,7 +64,7 @@ export class AppointmentsComponent implements OnInit {
   successMessage = '';
   // Ngăn response cũ ghi đè dữ liệu mới
   private availabilityRequestId = 0;
-
+  private readonly cdr = inject(ChangeDetectorRef);
   get isAdmin(): boolean {
     return this.auth.getCurrentUser()?.role === 'admin';
   }
@@ -92,6 +92,7 @@ export class AppointmentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAppointments();
+    this.cdr.detectChanges();
     if (!this.isAdmin && !this.isDoctor) {
       this.loadDoctors();
     }
@@ -116,9 +117,6 @@ export class AppointmentsComponent implements OnInit {
 
     this.appointmentsApi.getDoctors().subscribe({
       next: (response) => {
-        console.log('GET DOCTORS RESPONSE:', response);
-        console.log('DOCTORS DATA:', response.data);
-
         this.doctors = response.data || [];
 
         this.specialties = [
@@ -140,6 +138,7 @@ export class AppointmentsComponent implements OnInit {
   loadAppointments(): void {
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.appointmentsApi
       .getAppointments(
         this.currentPage,
@@ -154,6 +153,7 @@ export class AppointmentsComponent implements OnInit {
           this.totalAppointments = response.pagination?.total ?? this.appointments.length;
           this.totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
           this.loading = false;
+          this.cdr.detectChanges();
         },
         error: (error) => {
           this.errorMessage =
@@ -300,7 +300,7 @@ export class AppointmentsComponent implements OnInit {
     }
 
     this.submitting = true;
-
+    this.cdr.detectChanges();
     this.appointmentsApi
       .createAppointment({
         doctorId: this.selectedDoctorId,
@@ -326,10 +326,21 @@ export class AppointmentsComponent implements OnInit {
           this.availableSlots = [];
           this.availabilityError = '';
           this.availabilityLoading = false;
-          this.reason = '';
+          this.patientInfoData = {
+            name : '',
+            email : '',
+            phone : '',
+            dateOfBirth : '',
+            gender : '',
+            reason : ''
+          }
 
+          this.patientInformationComponent?.resetForm();
+          this.patientInfovalid = false;
+          this.reason = '';
           this.currentPage = 1;
           this.loadAppointments();
+          this.cdr.detectChanges();
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Không thể đặt lịch khám.';

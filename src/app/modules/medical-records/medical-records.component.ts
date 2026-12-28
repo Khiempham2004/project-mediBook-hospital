@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Doctor } from '../../models/doctor.model';
 import {
   MedicalRecordAdminStatus,
@@ -45,6 +45,7 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   statusReason = '';
   statusRecordId = '';
   statusTarget: MedicalRecordAdminStatus = 'archived';
+  private readonly cdr = inject(ChangeDetectorRef);
 
   get pageNumbers(): number[] {
     return Array.from({ length: this.totalPages }, (_, index) => index + 1);
@@ -65,6 +66,7 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   loadRecords(): void {
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.recordsApi.getRecords(this.query).subscribe({
       next: (response) => {
         this.records = response.data || [];
@@ -72,6 +74,7 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
         this.totalRecords = response.pagination?.total ?? this.records.length;
         this.totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         this.errorMessage = error?.name === 'TimeoutError'
@@ -157,10 +160,13 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
     this.detailLoading = true;
     this.detailError = '';
     this.selectedRecord = null;
+    this.cdr.detectChanges();
+
     this.recordsApi.getRecord(record._id).subscribe({
       next: (response) => {
         this.selectedRecord = response.data;
         this.detailLoading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         this.detailError = error?.error?.message || 'Không thể tải chi tiết hồ sơ.';

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   AppointmentItem,
@@ -34,6 +34,7 @@ export class DoctorVisitsComponent implements OnInit {
   searchItems = '';
   statusFilter = '';
   dateFilter: string | null = null;
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.load();
@@ -85,6 +86,7 @@ export class DoctorVisitsComponent implements OnInit {
 
           this.pageNumber = Array.from({ length: this.totalPage }, (_, index) => index + 1);
           this.loading = false;
+          this.cdr.detectChanges();
         },
         error: (e) => {
           this.error = e?.error?.message || 'Không thể tải lịch khám.';

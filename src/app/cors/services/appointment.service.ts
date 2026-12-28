@@ -1,10 +1,10 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, timeout } from 'rxjs';
+import { Observable, timeout, tap } from 'rxjs';
 
 export interface TimeSlot {
-  time : string,
-  available : boolean,
+  time: string;
+  available: boolean;
 }
 export type AppointmentStatus =
   'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'no_show';
@@ -56,18 +56,12 @@ export class AppointmentService {
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
-  getAvailability(
-    doctorId: string,
-    date: string,
-  ): Observable<ApiResponse<TimeSlot[]>> {
+  getAvailability(doctorId: string, date: string): Observable<ApiResponse<TimeSlot[]>> {
     return this.http
-      .get<ApiResponse<TimeSlot[]>>(
-        `${this.apiUrl}/appointments/availability`,
-        { 
-          params: { doctorId, date },
-          ...this.authOptions(), 
-        },
-      )
+      .get<ApiResponse<TimeSlot[]>>(`${this.apiUrl}/appointments/availability`, {
+        params: { doctorId, date },
+        ...this.authOptions(),
+      })
       .pipe(timeout({ first: this.requestTimeoutMs }));
   }
 
@@ -89,7 +83,15 @@ export class AppointmentService {
           ...(date ? { date } : {}),
         },
       })
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap((res) => {
+          this.appointmentCache.set(
+            this.getAppointmentCacheKey(page, limit, search, status, date),
+            res,
+          );
+        }),
+      );
   }
 
   createAppointment(data: {
@@ -116,7 +118,10 @@ export class AppointmentService {
         data,
         this.authOptions(),
       )
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap(() => this.clearAppointmentsCache()),
+      );
   }
 
   cancelAppointment(id: string): Observable<ApiResponse<AppointmentItem>> {
@@ -126,7 +131,10 @@ export class AppointmentService {
         {},
         this.authOptions(),
       )
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap(() => this.clearAppointmentsCache()),
+      );
   }
 
   updateStatus(id: string, status: AppointmentStatus): Observable<ApiResponse<AppointmentItem>> {
@@ -136,7 +144,10 @@ export class AppointmentService {
         { status },
         this.authOptions(),
       )
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap(() => this.clearAppointmentsCache()),
+      );
   }
 
   assignNurses(id: string, nurseIds: string[]) {
@@ -146,7 +157,10 @@ export class AppointmentService {
         { nurseIds },
         this.authOptions(),
       )
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap(() => this.clearAppointmentsCache()),
+      );
   }
 
   completeVisit(id: string, data: Record<string, unknown>) {
@@ -166,5 +180,33 @@ export class AppointmentService {
         this.authOptions(),
       )
       .pipe(timeout({ first: this.requestTimeoutMs }));
+  }
+
+  private appointmentCache = new Map<string, ApiResponse<AppointmentItem[]>>();
+
+  private getAppointmentCacheKey(
+    page: number,
+    limit: number,
+    search: string,
+    status: string,
+    date: string,
+  ): string {
+    return `${page}_${limit}_${search}_${status}_${date}`;
+  }
+
+  getCachedAppointments(
+    page = 1,
+    limit = 10,
+    search = '',
+    status = '',
+    date = '',
+  ): ApiResponse<AppointmentItem[]> | null {
+    const key = this.getAppointmentCacheKey(page, limit, search, status, date);
+
+    return this.appointmentCache.get(key) || null;
+  }
+
+  clearAppointmentsCache(): void {
+    this.appointmentCache.clear();
   }
 }
