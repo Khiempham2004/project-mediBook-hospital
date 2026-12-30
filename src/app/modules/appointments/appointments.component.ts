@@ -7,6 +7,7 @@ import {
   TimeSlot,
 } from '../../cors/services/appointment.service';
 import { AuthService } from '../../cors/services/auth.service';
+import { MedicalRecordService } from '../../cors/services/medical-record.service';
 import {
   PatientInformationData,
   PatientIntformation,
@@ -23,10 +24,12 @@ export class AppointmentsComponent implements OnInit {
   private searchTimer?: ReturnType<typeof setTimeout>;
   private appointmentsApi = inject(AppointmentService);
   private auth = inject(AuthService);
+  private medicalRecordsApi = inject(MedicalRecordService);
 
   @ViewChild(PatientIntformation) patientInformationComponent?: PatientIntformation;
 
   patientInfovalid = false;
+  private profileDefaults: Partial<PatientInformationData> = {};
   patientInfoData: PatientInformationData = {
     name: '',
     email: '',
@@ -97,11 +100,37 @@ export class AppointmentsComponent implements OnInit {
       this.loadDoctors();
     }
     const user = this.auth.getCurrentUser();
-    this.patientInfoData = {
-      ...this.patientInfoData,
+    this.profileDefaults = {
       name: user?.name || '',
       email: user?.email || '',
     };
+    this.patientInfoData = {
+      ...this.patientInfoData,
+      ...this.profileDefaults,
+    };
+    if (!this.isAdmin && !this.isDoctor) {
+      this.medicalRecordsApi.getPatientProfile().subscribe({
+        next: (response) => {
+          const profile = response?.data;
+          if (!profile) return;
+          this.profileDefaults = {
+            name: profile.name || user?.name || '',
+            email: profile.email || user?.email || '',
+            phone: profile.phone || '',
+            dateOfBirth: profile.dateOfBirth || '',
+            gender: profile.gender || '',
+          };
+          this.patientInfoData = {
+            ...this.patientInfoData,
+            ...this.profileDefaults,
+          };
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          // Keep basic name/email from current login session when profile request fails.
+        },
+      });
+    }
   }
   onPatientInfoChanged(data: PatientInformationData): void {
     this.patientInfoData = data;
@@ -299,6 +328,10 @@ export class AppointmentsComponent implements OnInit {
       return;
     }
 
+    const submittedPhone = this.patientInfoData.phone.trim();
+    const submittedDob = this.patientInfoData.dateOfBirth.trim();
+    const submittedGender = this.patientInfoData.gender.trim();
+
     this.submitting = true;
     this.cdr.detectChanges();
     this.appointmentsApi
@@ -307,6 +340,9 @@ export class AppointmentsComponent implements OnInit {
         date: this.localDateString(this.selectedDate),
         time: this.selectedTime,
         reason: this.patientInfoData.reason.trim(),
+        phone: submittedPhone,
+        dateOfBirth: submittedDob,
+        gender: submittedGender,
       })
       .pipe(
         finalize(() => {
@@ -318,6 +354,14 @@ export class AppointmentsComponent implements OnInit {
           this.successMessage =
             response.message || 'Đặt lịch khám thành công. Vui lòng chờ admin xác nhận.';
 
+          this.profileDefaults = {
+            ...this.profileDefaults,
+            name: this.patientInfoData.name.trim() || this.profileDefaults.name || '',
+            email: this.patientInfoData.email.trim() || this.profileDefaults.email || '',
+            phone: submittedPhone,
+            dateOfBirth: submittedDob,
+            gender: submittedGender,
+          };
           this.selectedSpecialty = '';
           this.filterSpecialty = [];
           this.selectedDoctorId = '';
@@ -327,16 +371,15 @@ export class AppointmentsComponent implements OnInit {
           this.availabilityError = '';
           this.availabilityLoading = false;
           this.patientInfoData = {
-            name : '',
-            email : '',
-            phone : '',
-            dateOfBirth : '',
-            gender : '',
-            reason : ''
-          }
+            name: this.profileDefaults.name || '',
+            email: this.profileDefaults.email || '',
+            phone: this.profileDefaults.phone || '',
+            dateOfBirth: this.profileDefaults.dateOfBirth || '',
+            gender: this.profileDefaults.gender || '',
+            reason: '',
+          };
 
-          this.patientInformationComponent?.resetForm();
-          this.patientInfovalid = false;
+          this.patientInformationComponent?.resetForm(this.patientInfoData);
           this.reason = '';
           this.currentPage = 1;
           this.loadAppointments();
@@ -394,7 +437,7 @@ export class AppointmentsComponent implements OnInit {
   }
 
   disablePastDates = (date: Date): boolean =>
-    this.localDateString(date) < this.localDateString(new Date());
+    this.localDateString(date) < this.localDateString(new Date()) || date.getDay() === 0;
 
   private localDateString(date: Date): string {
     const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);

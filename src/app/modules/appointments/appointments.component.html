@@ -210,13 +210,8 @@
           </nz-form-control>
         </nz-form-item>
 
-        <nz-form-item>
-          <nz-form-label>Lý do khám</nz-form-label>
-          <nz-form-control>
-            <app-patient-intformation [initialData]="patientInfoData" (valueChange)="onPatientInfoChanged($event)"
-              (validityChange)="onPatientInfoValidityChanged($event)" />
-          </nz-form-control>
-        </nz-form-item>
+        <app-patient-intformation [initialData]="patientInfoData" (valueChange)="onPatientInfoChanged($event)"
+          (validityChange)="onPatientInfoValidityChanged($event)" />
         <button class="primary-button submit-button" type="submit" >
           {{ submitting ? 'Đang gửi…' : 'Xác nhận đặt lịch' }}
         </button>

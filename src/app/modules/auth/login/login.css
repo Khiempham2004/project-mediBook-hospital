@@ -455,7 +455,10 @@
     background: #fff;
 }
 
-/* :host ::ng-deep .login-form-container nz-input-password .ant-input-affix-wrapper {
+:host ::ng-deep .login-form-container nz-input-password .ant-input-affix-wrapper,
+:host ::ng-deep .login-form-container nz-input-password .ant-input-affix-wrapper:hover,
+:host ::ng-deep .login-form-container nz-input-password .ant-input-affix-wrapper:focus,
+:host ::ng-deep .login-form-container nz-input-password .ant-input-affix-wrapper-focused {
     display: flex !important;
     align-items: center;
     width: 100%;
@@ -464,7 +467,9 @@
     padding: 0;
     box-sizing: border-box;
     border: 0;
+    border-radius: 0;
     box-shadow: none;
+    outline: 0;
     background: transparent;
 }
 
@@ -477,7 +482,9 @@
     padding: 0;
     border: 0;
     border-radius: 0;
+    outline: 0;
     box-shadow: none;
+    background: transparent;
 }
 
 :host ::ng-deep .login-form-container nz-input-password .ant-input-suffix {
@@ -499,6 +506,10 @@
     cursor: pointer;
 }
 
+:host ::ng-deep .login-form-container nz-input-password .ant-input-password-icon:hover {
+    color: #0786c9;
+}
+
 :host ::ng-deep .login-form-container nz-input-password:focus-within {
     border-color: #078fba;
     box-shadow: 0 0 0 3px #078fba1a;
@@ -508,7 +519,8 @@
 :host ::ng-deep .login-form-container nz-input-password input[nz-input]:focus {
     border: 0;
     box-shadow: none;
-} */
+    outline: 0;
+}
 
 .form-options {
     display: flex;

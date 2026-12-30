@@ -62,13 +62,14 @@ export class RegisterComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     if (this.formRegister.invalid) {
-      Object.values(this.formRegister.invalid).forEach((control) => {
+      Object.values(this.formRegister.controls).forEach((control) => {
         if (control.invalid) {
-          this.formRegister.markAllAsTouched();
-          this.formRegister.markAllAsDirty();
+          control.markAsDirty();
+          control.markAsTouched();
+          control.updateValueAndValidity({ onlySelf: true });
         }
-        return;
-      })
+      });
+      return;
     }
 
     this.submitting = true;

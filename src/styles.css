@@ -33,18 +33,18 @@
   box-shadow: 0 0 0 3px #078fba1a;
 }
 
-.login-content .login-form-container nz-input-password input[nz-input] {
+.login-content .login-form-container nz-form-item nz-input-password input[nz-input],
+.login-content .login-form-container nz-form-item nz-input-password input[nz-input]:hover,
+.login-content .login-form-container nz-form-item nz-input-password input[nz-input]:focus,
+.login-content .login-form-container nz-form-item nz-input-password input[nz-input]:not(.ant-input-status-error),
+.login-content .login-form-container nz-form-item nz-input-password input[nz-input]:not(.ant-input-status-error):focus {
   height: 46px !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-}
-
-.login-content .login-form-container nz-input-password input[nz-input]:focus {
-  border: 0 !important;
-  box-shadow: none !important;
-  outline: 0;
+  outline: 0 !important;
+  background: transparent !important;
 }
 
 .login-content .login-form-container nz-form-item nz-input-password .ant-input-affix-wrapper {

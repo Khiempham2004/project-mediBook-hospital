@@ -1,9 +1,9 @@
 <section class="admin-page">
   <header class="page-heading">
     <div>
-      <span class="eyebrow">QUẢN TRỊ · CHUYÊN MÔN</span>
+      <span class="eyebrow">{{ isAdmin ? 'QUẢN TRỊ · CHUYÊN MÔN' : 'BÁC SĨ · CHUYÊN MÔN' }}</span>
       <h1>Hồ sơ y tế</h1>
-      <p>Tra cứu hồ sơ phục vụ quản trị. Nội dung chuyên môn chỉ được xem, không thể chỉnh sửa.</p>
+      <p>{{ isAdmin ? 'Tra cứu hồ sơ phục vụ quản trị. Nội dung chuyên môn chỉ được xem, không thể chỉnh sửa.' : 'Danh sách hồ sơ y tế của các bệnh nhân bạn phụ trách.' }}</p>
     </div>
     <button class="secondary-button" type="button" [disabled]="loading" (click)="loadRecords()">
       Tải lại
@@ -14,7 +14,7 @@
   @if (successMessage) { <div class="message success" role="status">{{ successMessage }}</div> }
 
   <div class="stats-grid">
-    <article class="stat-card"><span>Tổng hồ sơ</span><strong>{{ summary.total }}</strong><small>Trong hệ thống</small>
+    <article class="stat-card"><span>Tổng hồ sơ</span><strong>{{ summary.total }}</strong><small>{{ isAdmin ? 'Trong hệ thống' : 'Bạn phụ trách' }}</small>
     </article>
     <article class="stat-card"><span>Bản nháp</span><strong>{{ summary.draft }}</strong><small>Chưa được bác sĩ
         ký</small></article>
@@ -37,6 +37,7 @@
       <input class="search-box" nz-input type="search" [ngModel]="query.search"
         (ngModelChange)="onSearchChanged($event)" placeholder="Tên, mã hồ sơ, mã bệnh nhân hoặc số điện thoại"
         aria-label="Tìm hồ sơ y tế" />
+      @if (isAdmin) {
       <nz-select [(ngModel)]="query.doctorId" (ngModelChange)="applyFilters()" nzPlaceHolder="Tất cả bác sĩ"
         aria-label="Lọc theo bác sĩ">
         <nz-option nzValue="" nzLabel="Tất cả bác sĩ"></nz-option>
@@ -44,6 +45,7 @@
         <nz-option [nzValue]="doctor._id" [nzLabel]="doctor.name"></nz-option>
         }
       </nz-select>
+      }
       <div class="calendar-picker">
         <button type="button" class="calendar-input" (click)="calendarOpen = !calendarOpen" aria-label="Chọn ngày khám"
           [attr.aria-expanded]="calendarOpen">
@@ -64,11 +66,14 @@
             <button type="button" [class.other-month]="!item.currentMonth"
               [class.selected]="isSelectedCalendarDate(item.date)" [class.today]="isToday(item.date)"
               (click)="chooseCalendarDate(item.date)"
-              [attr.aria-label]="item.day + ' ' + monthNames[item.date.getMonth()] + ' ' + item.date.getFullYear()">{{
-              item.day }}</button>
+              [attr.aria-label]="item.day + ' ' + monthNames[item.date.getMonth()] + ' ' + item.date.getFullYear()">
+              {{ item.day }}</button>
             }
           </div>
-          <button class="calendar-today" type="button" (click)="selectToday()">Hôm nay</button>
+          <div class="calendar-footer">
+            <button class="calendar-clear" type="button" (click)="clearCalendarDate()">Xóa ngày</button>
+            <button class="calendar-today" type="button" (click)="selectToday()">Hôm nay</button>
+          </div>
         </div>
         }
       </div>
@@ -109,11 +114,13 @@
             </td>
             <td class="actions">
               <button type="button" class="text-button" (click)="openDetail(record)">Chi tiết</button>
+              @if (isAdmin) {
               <button type="button" class="text-button" [class.danger]="record.adminStatus === 'active'"
                 [disabled]="record.clinicalStatus === 'draft' && record.adminStatus === 'active'"
                 (click)="openStatusDialog(record)">
                 {{ record.adminStatus === 'archived' ? 'Khôi phục' : 'Lưu trữ' }}
               </button>
+              }
             </td>
           </tr>
           } @empty {
@@ -197,10 +204,12 @@
     </div>
     <footer class="modal-actions">
       <button class="secondary-button" type="button" (click)="closeDetail()">Đóng</button>
+      @if (isAdmin) {
       <button class="primary-button" type="button"
         [disabled]="selectedRecord.clinicalStatus === 'draft' && selectedRecord.adminStatus === 'active'"
         (click)="openStatusDialog(selectedRecord)">{{ selectedRecord.adminStatus === 'archived' ? 'Khôi phục hồ sơ' :
         'Lưu trữ hồ sơ' }}</button>
+      }
     </footer>
     }
   </section>

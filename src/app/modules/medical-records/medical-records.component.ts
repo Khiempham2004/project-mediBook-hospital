@@ -9,6 +9,7 @@ import {
 } from '../../models/medical-records.model';
 import { DoctorsService } from '../../cors/services/doctors.service';
 import { MedicalRecordService } from '../../cors/services/medical-record.service';
+import { AuthService } from '../../cors/services/auth.service';
 
 @Component({
   selector: 'app-medical-records',
@@ -19,7 +20,12 @@ import { MedicalRecordService } from '../../cors/services/medical-record.service
 export class MedicalRecordsComponent implements OnInit, OnDestroy {
   private readonly recordsApi = inject(MedicalRecordService);
   private readonly doctorsApi = inject(DoctorsService);
+  private readonly auth = inject(AuthService);
   private searchTimer?: ReturnType<typeof setTimeout>;
+
+  get isAdmin(): boolean {
+    return this.auth.getCurrentUser()?.role === 'admin';
+  }
 
   records: MedicalRecordListItem[] = [];
   doctors: Doctor[] = [];
@@ -53,10 +59,12 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadRecords();
-    this.doctorsApi.getManagedDoctors(1, 100).subscribe({
-      next: (response) => (this.doctors = response.data || []),
-      error: () => (this.doctors = []),
-    });
+    if (this.isAdmin) {
+      this.doctorsApi.getManagedDoctors(1, 100).subscribe({
+        next: (response) => (this.doctors = response.data || []),
+        error: () => (this.doctors = []),
+      });
+    }
   }
 
   ngOnDestroy(): void {
@@ -79,8 +87,9 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.errorMessage = error?.name === 'TimeoutError'
           ? 'Máy chủ phản hồi quá lâu. Vui lòng thử tải lại.'
-          : error?.error?.message || 'Không thể tải hồ sơ y tế. Kiểm tra kết nối và quyền quản trị.';
+          : error?.error?.message || 'Không thể tải hồ sơ y tế. Vui lòng kiểm tra kết nối và thử lại.';
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }
@@ -180,6 +189,7 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   }
 
   openStatusDialog(record: MedicalRecordListItem | MedicalRecordDetail): void {
+    if (!this.isAdmin) return;
     if (record.clinicalStatus === 'draft' && record.adminStatus !== 'archived') {
       this.errorMessage = 'Chỉ có thể lưu trữ hồ sơ chuyên môn đã ký.';
       return;
@@ -196,7 +206,7 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   }
 
   saveAdminStatus(): void {
-    if (!this.statusRecordId || this.statusSaving) return;
+    if (!this.isAdmin || !this.statusRecordId || this.statusSaving) return;
     const reason = this.statusReason.trim();
     if (reason.length < 5 || reason.length > 500) {
       this.statusError = 'Lý do cần từ 5 đến 500 ký tự.';

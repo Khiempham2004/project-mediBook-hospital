@@ -35,14 +35,15 @@
 
             @for (date of calendarCells; track $index) {
             <button type="button" [class.other-month]="!isCurrentCalendarMonth(date)"
-                [class.selected]="isSelectedCalendarDate(date)" [disabled]="disablePastDates(date)"
+                [class.selected]="isSelectedCalendarDate(date)"
+                [disabled]="disablePastDates(date)"
                 (click)="selectCalendarDate(date)">
                 {{ date.getDate() }}
             </button>
             }
         </div>
 
-        <button class="calendar-today" type="button" [disabled]="disabled || loading" (click)="selectToday()">
+        <button class="calendar-today" type="button" [disabled]="isTodayDisabled" (click)="selectToday()">
             Hôm nay
         </button>
     </div>

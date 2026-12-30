@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { NzNotificationService } from 'ng-zorro-antd/notification';
 
 @Component({
   selector: 'app-date-select',
@@ -14,7 +15,7 @@ export class DateSelect {
   @Output() valueChange = new EventEmitter<Date | null>();
 
   calendarOpen = false;
-
+  private readonly notifiCation = inject(NzNotificationService);
   monthNames = [
     'Tháng 1',
     'Tháng 2',
@@ -79,6 +80,14 @@ export class DateSelect {
     return !!this.value && this.isSameDate(date, this.value);
   }
 
+  isSunday(date: Date): boolean {
+    return date.getDay() === 0;
+  }
+
+  get isTodayDisabled(): boolean {
+    return this.disabled || this.loading || this.isSunday(new Date());
+  }
+
   disablePastDates(date: Date): boolean {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -86,15 +95,24 @@ export class DateSelect {
     const compareDate = new Date(date);
     compareDate.setHours(0, 0, 0, 0);
 
-    return compareDate < today || this.disabled || this.loading;
+    return compareDate < today;
   }
 
   selectCalendarDate(date: Date): void {
     if (this.disablePastDates(date)) return;
 
+     if (date.getDay() === 0) {
+      this.notifiCation.warning(
+        'Không thể đặt lịch khám',
+        'Bệnh viện không hỗ trợ đặt lịch khám vào Chủ nhật. Vui lòng chọn ngày khác.',
+      );
+      return;
+    }
     const selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
+    this.value = selectedDate;
+    
     this.valueChange.emit(selectedDate);
+    this.calendarMonth = new Date(selectedDate.getFullYear() , selectedDate.getMonth() , 1);
     this.calendarOpen = false;
   }
 

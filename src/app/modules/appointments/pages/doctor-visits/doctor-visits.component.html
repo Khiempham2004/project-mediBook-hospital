@@ -118,7 +118,7 @@
           Nhập kết quả khám
         </button>
         }
-        @if (item.status === 'confirmed' || item.status === 'checked_in') {
+        @if (item.status === 'confirmed') {
         <button type="button" class="cancel" [disabled]="busy" (click)="cancel(item)">
           Hủy buổi khám
         </button>

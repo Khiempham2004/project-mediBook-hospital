@@ -99,10 +99,16 @@ export class AppointmentService {
     date: string;
     time: string;
     reason: string;
+    phone?: string;
+    dateOfBirth?: string;
+    gender?: string;
   }): Observable<ApiResponse<AppointmentItem>> {
     return this.http
       .post<ApiResponse<AppointmentItem>>(`${this.apiUrl}/appointments`, data, this.authOptions())
-      .pipe(timeout({ first: this.requestTimeoutMs }));
+      .pipe(
+        timeout({ first: this.requestTimeoutMs }),
+        tap(() => this.clearAppointmentsCache()),
+      );
   }
 
   createFrontDeskAppointment(data: {

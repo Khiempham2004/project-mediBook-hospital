@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AppointmentsComponent } from './appointments.component';
+import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
@@ -16,6 +17,7 @@ import { PatientIntformation } from './component/patient-intformation/patient-in
   imports: [
     CommonModule,
     FormsModule,
+    NzDatePickerModule,
     NzFormModule,
     NzInputModule,
     NzSelectModule,
