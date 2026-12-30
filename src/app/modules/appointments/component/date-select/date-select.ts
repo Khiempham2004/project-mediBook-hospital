@@ -1,4 +1,5 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { form } from '@angular/forms/signals';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 
 @Component({
@@ -101,7 +102,7 @@ export class DateSelect {
   selectCalendarDate(date: Date): void {
     if (this.disablePastDates(date)) return;
 
-     if (date.getDay() === 0) {
+    if (date.getDay() === 0) {
       this.notifiCation.warning(
         'Không thể đặt lịch khám',
         'Bệnh viện không hỗ trợ đặt lịch khám vào Chủ nhật. Vui lòng chọn ngày khác.',
@@ -110,16 +111,21 @@ export class DateSelect {
     }
     const selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     this.value = selectedDate;
-    
+
     this.valueChange.emit(selectedDate);
-    this.calendarMonth = new Date(selectedDate.getFullYear() , selectedDate.getMonth() , 1);
+    this.calendarMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
     this.calendarOpen = false;
   }
 
   selectToday(): void {
     this.selectCalendarDate(new Date());
   }
-
+  removeToday(): void {
+    this.value = null;
+    this.valueChange.emit(null);
+    this.calendarOpen = true;
+    this.calendarMonth = new Date();
+  }
   private isSameDate(date1: Date, date2: Date): boolean {
     return (
       date1.getDate() === date2.getDate() &&

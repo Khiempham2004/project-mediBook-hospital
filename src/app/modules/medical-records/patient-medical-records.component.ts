@@ -52,7 +52,10 @@ export class PatientMedicalRecordsComponent implements OnInit {
       },
     });
     this.api.getPatientVisits().subscribe({
-      next: (r) => (this.visits = r.data || []),
+      next: (r) => {
+        this.visits = r.data || [];
+        this.cdr.detectChanges(); 
+      },
       error: () => (this.error = 'Không thể tải lịch sử khám.'),
     });
     this.prescriptionApi.list().subscribe({
@@ -85,8 +88,12 @@ export class PatientMedicalRecordsComponent implements OnInit {
 
   openRecord(visit: any): void {
     if (!visit.medicalRecord?._id) return;
+    this.cdr.detectChanges();
     this.api.getPatientRecord(visit.medicalRecord._id).subscribe({
-      next: (r) => (this.selectedRecord = r.data),
+      next: (r) => {
+        this.selectedRecord = r.data;
+        this.cdr.detectChanges();
+      },
       error: (e) => (this.error = e?.error?.message || 'Không thể tải chi tiết hồ sơ.'),
     });
   }

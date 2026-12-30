@@ -112,11 +112,55 @@
     cursor: not-allowed;
 }
 
+.calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 4px 4px;
+    margin-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    box-sizing: border-box;
+}
+
+.calendar-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    margin: 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.calendar-remove :hover:not(:disabled) {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.calendar-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .calendar-today {
-    display: block;
-    margin: 12px auto 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    margin: 0;
+    border: none;
     color: #1677ff;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .calendar-today:disabled {

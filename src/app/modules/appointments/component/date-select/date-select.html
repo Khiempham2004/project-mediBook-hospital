@@ -43,9 +43,12 @@
             }
         </div>
 
-        <button class="calendar-today" type="button" [disabled]="isTodayDisabled" (click)="selectToday()">
-            Hôm nay
-        </button>
+        <div class="calendar-footer">
+            <button class="calendar-remove" type="button" (click)="removeToday()" [disabled]="disabled || loading">Xóa ngày</button>
+            <button class="calendar-today" type="button" [disabled]="isTodayDisabled" (click)="selectToday()">
+                Hôm nay
+            </button>
+        </div>
     </div>
     }
 </div>

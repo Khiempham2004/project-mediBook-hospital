@@ -86,8 +86,8 @@
                                 </button>
                                 }
                             </div>
-                            <div>
-                                <button class="calendar-remove" type="button">Xóa ngày</button>
+                            <div class="calendar-footer">
+                                <button class="calendar-remove" type="button" (click)="removeToday()" [disabled]="disabled || loading">Xóa ngày</button>
                                 <button class="calendar-today" type="button" [disabled]="disabled || loading"
                                 (click)="selectToday()">
                                 Hôm nay

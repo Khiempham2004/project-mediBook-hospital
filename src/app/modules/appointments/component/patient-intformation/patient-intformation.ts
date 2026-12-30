@@ -295,6 +295,12 @@ export class PatientIntformation implements OnInit, OnChanges {
     this.selectCalendarDate(new Date());
   }
 
+  removeToday() : void {
+    this.value = null;
+    this.form.controls.dateOfBirth.setValue('');
+    this.form.controls.dateOfBirth.markAllAsTouched();
+    this.calendarOpen = false;
+  }
   private isSameDate(date1: Date, date2: Date): boolean {
     return (
       date1.getDate() === date2.getDate() &&

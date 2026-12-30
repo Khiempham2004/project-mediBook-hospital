@@ -1,70 +1,70 @@
 .patient-information {
-    width: 100%;
+  width: 100%;
 }
 
 .form-heading {
-    margin-bottom: 24px;
+  margin-bottom: 24px;
 }
 
 .form-heading h3 {
-    margin: 0 0 6px;
-    color: #172554;
-    font-size: 18px;
-    font-weight: 700;
+  margin: 0 0 6px;
+  color: #172554;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .form-heading p {
-    margin: 0;
-    color: #64748b;
-    font-size: 13px;
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
 }
 
 .patient-form {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .patient-form nz-form-item {
-    margin-bottom: 12px;
+  margin-bottom: 12px;
 }
 
 .patient-form nz-form-label {
-    font-weight: 600;
-    color: #334155;
+  font-weight: 600;
+  color: #334155;
 }
 
 .patient-form input,
 .patient-form textarea {
-    border-radius: 8px;
+  border-radius: 8px;
 }
 
 .patient-form nz-select {
-    width: 100%;
+  width: 100%;
 }
 
 .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
 .form-row nz-form-item {
-    min-width: 0;
+  min-width: 0;
 }
 
 .character-count {
-    margin-top: 5px;
-    text-align: right;
-    font-size: 12px;
-    color: #94a3b8;
+  margin-top: 5px;
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 @media (max-width: 576px) {
-    .form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 
 .patient-information {
@@ -237,4 +237,71 @@
   .form-heading h3 {
     font-size: 20px;
   }
+}
+
+/* Khu vực chứa 2 nút */
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 4px;
+  margin-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* Nút xóa ngày */
+.calendar-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: none;
+  background: #fff;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+}
+
+.calendar-remove span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.calendar-remove:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.calendar-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Nút hôm nay */
+.calendar-today {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #1677ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar-today:hover:not(:disabled) {
+  background: #f0fdfa;
+  border-color: #ccfbf1;
+}
+
+.calendar-today:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
