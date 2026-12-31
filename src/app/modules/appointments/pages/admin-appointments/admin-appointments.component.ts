@@ -146,10 +146,25 @@ export class AdminAppointmentsComponent implements OnInit {
   clearCalendarDate(): void {
     this.dateFilter = null;
     this.date = '';
+    const toDay = new Date();
+    this.calendarMonth = new Date(
+      toDay.getFullYear(),
+      toDay.getMonth(),
+    )
     this.calendarOpen = false;
     this.load();
   }
   selectToday(): void {
+    const today = new Date();
+    this.calendarMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      1
+    );
+    this.dateFilter = today;
+    this.date = this.localDateString(today);
+    this.calendarOpen = false;
+    
     this.chooseCalendarDate(new Date());
   }
   isSelectedCalendarDate(date: Date): boolean {

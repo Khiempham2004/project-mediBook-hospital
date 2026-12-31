@@ -155,7 +155,14 @@ export class MedicalRecordsComponent implements OnInit, OnDestroy {
   }
 
   selectToday(): void {
-    this.chooseCalendarDate(new Date());
+    const today = new Date();
+    this.calendarMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      1
+    );
+    
+    this.chooseCalendarDate(today);
   }
 
   goToPage(page: number): void {

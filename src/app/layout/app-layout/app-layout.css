@@ -14,107 +14,195 @@
 .sidebar {
     position: sticky;
     top: 0;
-    width: 248px;
-    flex: 0 0 248px;
+    z-index: 100;
+    width: 260px;
+    flex: 0 0 260px;
     height: 100vh;
-    min-height: 100vh;
     box-sizing: border-box;
+
     display: flex;
     flex-direction: column;
+
     padding: 26px 16px 20px;
+
     background: #fff;
     border-right: 1px solid #e7edf5;
+
     overflow-y: auto;
+    overflow-x: hidden;
 }
+
+/* Logo */
 
 .brand {
     display: flex;
     align-items: center;
     gap: 11px;
-    margin: 0 8px 44px;
+
+    margin: 0 8px 42px;
+
     color: #123b63;
     text-decoration: none;
     font-size: 20px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .brand-mark {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+
     border-radius: 11px;
     background: #0b8f87;
     color: white;
+    font-size: 20px;
 }
+
+/* Menu label */
 
 .nav-label {
     padding: 0 12px 12px;
+
     color: #91a0b4;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
-nav {
+/* Navigation */
+
+.sidebar nav {
     display: grid;
     gap: 6px;
 }
 
-nav a,
-.logout {
+.sidebar nav a {
     display: flex;
     align-items: center;
     gap: 12px;
+
     min-height: 44px;
-    padding: 0 12px;
-    border: 0;
+    padding: 8px 12px;
+
     border-radius: 9px;
+
     background: transparent;
     color: #53657c;
-    text-align: left;
+
+    font-size: 14px;
+    line-height: 1.5;
     text-decoration: none;
-    font: inherit;
-    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
 }
 
-nav a span,
-.logout span {
+.sidebar nav a span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 20px;
     width: 20px;
+
     color: #0b8f87;
-    text-align: center;
     font-size: 18px;
 }
 
-nav a:hover,
-nav a.active {
+/* Hover */
+
+.sidebar nav a:hover {
+    background: #f0f9f8;
+    color: #087d76;
+}
+
+/* Active */
+
+.sidebar nav a.active {
     background: #eaf7f6;
     color: #087d76;
     font-weight: 600;
 }
 
-.logout {
-    width: 100%;
-}
+/* =========================
+   SIDEBAR BOTTOM
+========================= */
 
 .sidebar-bottom {
     margin-top: auto;
     padding-top: 18px;
+
     border-top: 1px solid #edf1f6;
+}
+
+.logout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: transparent;
+    color: #53657c;
+
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.logout span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 20px;
+    width: 20px;
+
+    color: #0b8f87;
+    font-size: 20px;
+}
+
+.logout:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.logout:hover span {
+    color: #dc2626;
 }
 
 .main-area {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+
     display: flex;
-    min-height: 86px;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
+    min-height: 86px;
     padding: 14px 36px;
+    box-sizing: border-box;
     background: #fff;
     border-bottom: 1px solid #e7edf5;
 }
@@ -122,6 +210,7 @@ nav a.active {
 .topbar>div:first-child {
     display: grid;
     gap: 6px;
+    min-width: 0;
 }
 
 .eyebrow {
@@ -131,35 +220,72 @@ nav a.active {
     letter-spacing: 1.2px;
 }
 
+.topbar strong {
+    color: #172b4d;
+    font-size: 15px;
+}
+
 .profile {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .profile>span:last-child {
     display: grid;
     gap: 3px;
+    min-width: 0;
+}
+
+.profile b {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .profile small {
     color: #8593a6;
-    text-transform: capitalize;
+    font-size: 12px;
 }
 
 .avatar {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+
     border-radius: 50%;
     background: #e5f4f2;
     color: #087d76;
+
     font-weight: 700;
+    font-size: 15px;
 }
 
 .page-content {
+    flex: 1;
+    min-width: 0;
     padding: 32px 36px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 230px;
+        flex-basis: 230px;
+    }
+
+    .topbar {
+        padding: 14px 24px;
+    }
+
+    .page-content {
+        padding: 24px;
+    }
 }
 
 @media (max-width: 680px) {
@@ -169,37 +295,79 @@ nav a.active {
         padding: 18px 8px;
     }
 
+    /* Logo */
+
     .brand {
         justify-content: center;
         margin: 0 0 30px;
     }
 
-    .brand>span:last-child,
-    .nav-label,
-    nav a:not(.active),
-    .logout {
+    .brand>span:last-child {
+        display: none;
+    }
+
+    .nav-label {
+        display: none;
+    }
+
+    .sidebar nav {
+        gap: 8px;
+    }
+
+    .sidebar nav a {
+        justify-content: center;
+        gap: 0;
+
+        min-height: 44px;
+        padding: 0;
+
         font-size: 0;
     }
 
-    nav a {
+    .sidebar nav a span {
+        flex: 0 0 20px;
+        font-size: 19px;
+    }
+
+    .logout {
         justify-content: center;
+        gap: 0;
         padding: 0;
         font-size: 0;
     }
 
-    nav a span {
-        font-size: 18px;
+    .logout span {
+        font-size: 20px;
     }
 
     .topbar {
+        min-height: 72px;
         padding: 12px 16px;
+        gap: 10px;
     }
 
-    .topbar>div:first-child strong {
-        font-size: 13px;
+    .eyebrow {
+        font-size: 9px;
+    }
+
+    .topbar strong {
+        font-size: 12px;
+    }
+
+    .profile {
+        gap: 6px;
+    }
+
+    .profile>span:last-child {
+        display: none;
+    }
+
+    .avatar {
+        width: 34px;
+        height: 34px;
     }
 
     .page-content {
-        padding: 22px 16px;
+        padding: 20px 14px;
     }
 }

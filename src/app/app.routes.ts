@@ -27,16 +27,21 @@ export const routes: Routes = [
         path: 'admin',
         component: AppLayout,
         canActivate: [roleGuard],
-        data: { roles: ['admin'] },
+        data: { 
+          roles: ['admin'],
+          menuTitle : 'Quản trị hệ thống', 
+        },
         children: [
           {
             path: '',
             pathMatch: 'full',
+            data : {menuTitle : 'Tổng quan'},
             loadComponent: () =>
               import('./layout/app-layout/dashboard-home').then((m) => m.DashboardHome),
           },
           {
             path: 'appointments',
+            data : {menuTitle : 'Quản lý lịch khám'},
             loadComponent: () =>
               import('./modules/appointments/pages/admin-appointments/admin-appointments.component').then(
                 (m) => m.AdminAppointmentsComponent,
@@ -44,11 +49,13 @@ export const routes: Routes = [
           },
           {
             path: 'doctors',
+            data : {menuTitle : 'Quản lý bác sĩ'},
             loadChildren: () =>
               import('./modules/doctors/doctors.module').then((m) => m.DoctorsModule),
           },
           {
             path: 'medical-records',
+            data : {menuTitle : 'Quản lý hồ sơ bệnh án'},
             loadChildren: () =>
               import('./modules/medical-records/medical-records.module').then(
                 (m) => m.MedicalRecordsModule,
@@ -56,6 +63,7 @@ export const routes: Routes = [
           },
           {
             path: 'prescriptions',
+            data : {menuTitle : 'Quản lý đơn thuốc'},
             loadComponent: () =>
               import('./modules/prescriptions/prescriptions.component').then(
                 (m) => m.PrescriptionsComponent,
@@ -63,11 +71,13 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
+            data : {menuTitle : 'Quản lý xét nghiệm'},
             loadComponent: () =>
               import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
           {
             path: 'staff',
+            data : {menuTitle : 'Quản lý nhân viên'},
             loadComponent: () =>
               import('./modules/staff/staff-management/staff-management.component').then(
                 (m) => m.StaffManagementComponent,
@@ -75,6 +85,7 @@ export const routes: Routes = [
           },
           {
             path: 'payments',
+            data : {menuTitle : 'Quản lý thanh toán'},
             loadComponent: () =>
               import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
           },
@@ -86,16 +97,20 @@ export const routes: Routes = [
         path: 'doctor',
         component: DoctorLayout,
         canActivate: [roleGuard],
-        data: { roles: ['doctor'] },
+        data: { roles: ['doctor'] ,
+        menuTitle : 'Bác sĩ'
+         },
         children: [
           {
             path: '',
             pathMatch: 'full',
+            data : { menuTitel : 'Tổng quan'},
             loadComponent: () =>
               import('./layout/app-layout/dashboard-home').then((m) => m.DashboardHome),
           },
           {
             path: 'appointments',
+            data : { menuTitel : 'Lịch khám của tôi'},
             loadComponent: () =>
               import('./modules/appointments/pages/doctor-visits/doctor-visits.component').then(
                 (m) => m.DoctorVisitsComponent,
@@ -103,6 +118,7 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
+            data : { menuTitel : 'Hồ sơ bệnh án'},
             loadChildren: () =>
               import('./modules/medical-records/medical-records.module').then(
                 (m) => m.MedicalRecordsModule,
@@ -110,6 +126,7 @@ export const routes: Routes = [
           },
           {
             path: 'prescriptions',
+            data : { menuTitel : 'Kê đơn thuốc'},
             loadComponent: () =>
               import('./modules/prescriptions/prescriptions.component').then(
                 (m) => m.PrescriptionsComponent,
@@ -117,11 +134,13 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
+            data : { menuTitel : 'Chỉ định xét nghiệm'},
             loadComponent: () =>
               import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
           {
             path: 'payments',
+            data : { menuTitel : 'Thanh toán'},
             loadComponent: () =>
               import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
           },
@@ -133,16 +152,18 @@ export const routes: Routes = [
         path: 'patient',
         component: AppLayout,
         canActivate: [roleGuard],
-        data: { roles: ['patient'] },
+        data: { roles: ['patient'] , menuTitle : 'Bệnh nhân'},
         children: [
           {
             path: '',
             pathMatch: 'full',
+            data : { menuTitel : 'Tổng quan'},
             loadComponent: () =>
               import('./layout/app-layout/dashboard-home').then((m) => m.DashboardHome),
           },
           {
             path: 'appointments',
+            data : { menuTitel : 'Lịch khám'},
             loadChildren: () =>
               import('./modules/appointments/appointments.module').then(
                 (m) => m.AppointmentsModule,
@@ -150,6 +171,7 @@ export const routes: Routes = [
           },
           {
             path: 'medical-records',
+            data : { menuTitel : 'Hồ sơ bệnh án'},
             loadComponent: () =>
               import('./modules/medical-records/patient-medical-records.component').then(
                 (m) => m.PatientMedicalRecordsComponent,
@@ -157,6 +179,7 @@ export const routes: Routes = [
           },
           {
             path: 'prescriptions',
+            data : { menuTitel : 'Đơn thuốc của tôi'},
             loadComponent: () =>
               import('./modules/prescriptions/prescriptions.component').then(
                 (m) => m.PrescriptionsComponent,
@@ -164,6 +187,7 @@ export const routes: Routes = [
           },
           {
             path: 'lab-orders',
+            data : { menuTitel : 'Kết quả xét nghiệm'},
             loadComponent: () =>
               import('./modules/lab-orders/lab-orders.component').then((m) => m.LabOrdersComponent),
           },
@@ -179,11 +203,12 @@ export const routes: Routes = [
         path: 'receptionist',
         component: AppLayout,
         canActivate: [roleGuard],
-        data: { roles: ['receptionist'] },
+        data: { roles: ['receptionist'] , menuTitel : 'Lễ tân' },
         children: [
           {
             path: '',
             pathMatch: 'full',
+            data : {menuTitle : 'Tổng quan lễ tân'},
             loadComponent: () =>
               import('./modules/staff/receptionist-dashboard.component').then(
                 (m) => m.ReceptionistDashboardComponent,
@@ -195,11 +220,12 @@ export const routes: Routes = [
         path: 'nurse',
         component: AppLayout,
         canActivate: [roleGuard],
-        data: { roles: ['nurse'] },
+        data: { roles: ['nurse'] , menuTitle : 'Điều dưỡng'},
         children: [
           {
             path: '',
             pathMatch: 'full',
+            data : {menuTitle : 'Tổng quan điều dưỡng'},
             loadComponent: () =>
               import('./modules/staff/nurse-dashboard.component').then(
                 (m) => m.NurseDashboardComponent,
@@ -207,6 +233,7 @@ export const routes: Routes = [
           },
           {
             path: 'payments',
+            data : { menuTitle : 'Thanh toán'},
             loadComponent: () =>
               import('./modules/payments/payments.component').then((m) => m.PaymentsComponent),
           },
